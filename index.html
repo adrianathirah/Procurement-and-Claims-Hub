@@ -333,6 +333,19 @@ dialog.guide[open]{display:flex;flex-direction:column}
 #shopinfo{margin:12px 0 10px}
 .hero h1{padding-right:54px}
 .gnav{gap:6px}.gnav button{flex:none;padding:9px 11px}.gdots{min-width:0;overflow:hidden}
+
+/* ===== missing or wrong boxes ===== */
+input.invalid,select.invalid,textarea.invalid{border:2px solid var(--no)!important;background:var(--nob)}
+input.invalid:focus,textarea.invalid:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--no) 30%,transparent)}
+.opt:has(.invalid){border-color:var(--no)}
+.ferr{display:flex;align-items:center;gap:6px;margin:5px 0 0;color:var(--no);font-size:13px;font-weight:600}
+.ferr::before{content:"!";display:inline-grid;place-items:center;flex:none;width:16px;height:16px;border-radius:50%;background:var(--no);color:var(--card);font-size:11px;font-weight:800}
+input[type=radio].invalid{outline:2px solid var(--no);outline-offset:2px}
+
+/* ===== picture per shop ===== */
+.opl{margin:10px 0 4px}
+.opp{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.opp .prev{cursor:zoom-in}.opp button{font-size:13px;padding:5px 12px}
+.opth{width:74px;height:74px;object-fit:cover;border-radius:10px;border:1px solid var(--bd);cursor:zoom-in}
 </style>
 </head>
 <body>
@@ -427,7 +440,7 @@ dialog.guide[open]{display:flex;flex-direction:column}
   <p class="hint" id="fhint">Fields with * are needed. Small orders need only 1 shop. Order early.</p>
   <h4 class="step pf">1. What do you need?</h4>
   <label id="l_item">Product Name *</label><input id="f_item" maxlength="120">
-  <div class="row pf"><div><label id="l_stock">How many do you have now? *</label><input id="f_stock" type="number" min="0" step="1" inputmode="numeric"></div><div><label>How is it used? *</label><select id="f_utype"><option value="monthly">Every month</option><option value="periodic">Every few months</option><option value="once">One-time need</option></select></div></div>
+  <div class="row pf"><div><label id="l_stock">Current stock quantity *</label><input id="f_stock" type="number" min="0" step="1" inputmode="numeric"></div><div><label>How is it used? *</label><select id="f_utype"><option value="monthly">Every month</option><option value="periodic">Every few months</option><option value="once">One-time need</option></select></div></div>
   <div class="pf" id="w_month"><label id="l_month">How many are used per month? *</label><input id="f_month" type="number" min="0" step="1" inputmode="numeric"></div>
   <div class="row pf" id="w_per" hidden><div><label id="l_pqty">Quantity used each time *</label><input id="f_pqty" type="number" min="1" step="1" inputmode="numeric"></div><div><label id="l_pmon">Used every how many months? *</label><input id="f_pmon" type="number" min="1" step="1" inputmode="numeric"></div></div>
   <div class="pf"><label>What is it for? *</label><textarea id="f_purpose" rows="2" maxlength="300" placeholder="What is it for, and which team will use it?"></textarea></div>
@@ -441,20 +454,26 @@ dialog.guide[open]{display:flex;flex-direction:column}
     <h4 class="step">2. Where to buy?</h4>
     <div class="flag info" id="shopinfo"></div>
     <div id="opts"><div class="opt" id="opt0">
-      <div class="oh"><label class="ck"><input type="radio" name="rec" value="0"> Option A</label><span class="m">Tick if you recommend it</span></div>
+      <div class="oh"><label class="ck"><input type="radio" name="rec" id="rec0" value="0"> Option A</label><span class="m">Tick if you recommend it</span></div>
       <div class="row"><div class="g2w"><input id="o0_where" list="plats" maxlength="60" placeholder="Platform or store *" aria-label="Option A platform or store"></div><div><select id="o0_type" aria-label="Option A type"><option value="online">Online</option><option value="store">Local store</option></select></div></div>
       <div class="row"><input id="o0_price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Unit price RM *" aria-label="Option A unit price"><input id="o0_ship" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Delivery RM" aria-label="Option A delivery"><input id="o0_days" type="number" min="0" step="1" inputmode="numeric" placeholder="Days to arrive *" aria-label="Option A days"></div>
       <div class="row"><input id="o0_link" type="url" placeholder="Link (optional for stores)" aria-label="Option A link"><input id="o0_note" maxlength="120" placeholder="Note: quality / stock" aria-label="Option A note"></div>
+      <label class="opl" for="o0_pic">Picture (optional)</label><input id="o0_pic" type="file" accept="image/*" aria-label="Option A picture">
+      <div class="opp" id="o0_pp" hidden><img class="prev" id="o0_img" alt=""><button type="button" id="o0_rm">Remove picture</button></div>
     </div><div class="opt" id="opt1">
-      <div class="oh"><label class="ck"><input type="radio" name="rec" value="1"> Option B</label><span class="m">Tick if you recommend it</span></div>
+      <div class="oh"><label class="ck"><input type="radio" name="rec" id="rec1" value="1"> Option B</label><span class="m">Tick if you recommend it</span></div>
       <div class="row"><div class="g2w"><input id="o1_where" list="plats" maxlength="60" placeholder="Platform or store *" aria-label="Option B platform or store"></div><div><select id="o1_type" aria-label="Option B type"><option value="online">Online</option><option value="store">Local store</option></select></div></div>
       <div class="row"><input id="o1_price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Unit price RM *" aria-label="Option B unit price"><input id="o1_ship" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Delivery RM" aria-label="Option B delivery"><input id="o1_days" type="number" min="0" step="1" inputmode="numeric" placeholder="Days to arrive *" aria-label="Option B days"></div>
       <div class="row"><input id="o1_link" type="url" placeholder="Link (optional for stores)" aria-label="Option B link"><input id="o1_note" maxlength="120" placeholder="Note: quality / stock" aria-label="Option B note"></div>
+      <label class="opl" for="o1_pic">Picture (optional)</label><input id="o1_pic" type="file" accept="image/*" aria-label="Option B picture">
+      <div class="opp" id="o1_pp" hidden><img class="prev" id="o1_img" alt=""><button type="button" id="o1_rm">Remove picture</button></div>
     </div><div class="opt" id="opt2">
-      <div class="oh"><label class="ck"><input type="radio" name="rec" value="2"> Option C</label><span class="m">Tick if you recommend it</span></div>
+      <div class="oh"><label class="ck"><input type="radio" name="rec" id="rec2" value="2"> Option C</label><span class="m">Tick if you recommend it</span></div>
       <div class="row"><div class="g2w"><input id="o2_where" list="plats" maxlength="60" placeholder="Platform or store *" aria-label="Option C platform or store"></div><div><select id="o2_type" aria-label="Option C type"><option value="online">Online</option><option value="store">Local store</option></select></div></div>
       <div class="row"><input id="o2_price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Unit price RM *" aria-label="Option C unit price"><input id="o2_ship" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Delivery RM" aria-label="Option C delivery"><input id="o2_days" type="number" min="0" step="1" inputmode="numeric" placeholder="Days to arrive *" aria-label="Option C days"></div>
       <div class="row"><input id="o2_link" type="url" placeholder="Link (optional for stores)" aria-label="Option C link"><input id="o2_note" maxlength="120" placeholder="Note: quality / stock" aria-label="Option C note"></div>
+      <label class="opl" for="o2_pic">Picture (optional)</label><input id="o2_pic" type="file" accept="image/*" aria-label="Option C picture">
+      <div class="opp" id="o2_pp" hidden><img class="prev" id="o2_img" alt=""><button type="button" id="o2_rm">Remove picture</button></div>
     </div></div>
     <button type="button" id="moreopt">+ Add another shop</button>
     <label class="ck" id="l_single"><input type="checkbox" id="f_single"> Only one supplier is available for this item</label>
@@ -468,8 +487,8 @@ dialog.guide[open]{display:flex;flex-direction:column}
   <div class="cf"><label>Note (optional)</label><textarea id="f_note" rows="2" maxlength="300"></textarea></div>
   <div class="row"><div><label>Category</label><select id="f_cat"></select></div></div>
   <div class="cf"><label>Link (optional)</label><input id="f_link" type="url" placeholder="https://…"></div>
-  <label>Picture (optional)</label><input id="f_pic" type="file" accept="image/*">
-  <img id="prev" class="prev" alt="" hidden>
+  <div class="cf"><label>Picture (optional)</label><input id="f_pic" type="file" accept="image/*">
+  <img id="prev" class="prev" alt="" hidden></div>
   <div id="rcw" class="cf"><label>Receipt photo (optional)</label><input id="f_rec" type="file" accept="image/*"><img id="rprev" class="prev" alt="" hidden></div>
     <p class="m" id="err" style="color:var(--no)"></p>
   <div class="row" style="margin-top:10px"><button id="cancel">Cancel</button><button class="p" id="save">Save</button></div>
@@ -533,7 +552,7 @@ dialog.guide[open]{display:flex;flex-direction:column}
   <div style="margin-top:12px"><button id="nclose">Close</button></div>
 </dialog>
 <dialog id="imgd"><img id="big" alt="" style="width:100%;border-radius:10px"><div style="margin-top:10px"><button id="imgx">Close</button></div></dialog>
-<p class="foot">Version 9 · Shortcuts: <kbd>/</kbd> search · <kbd>N</kbd> new entry</p>
+<p class="foot">Version 11 · Shortcuts: <kbd>/</kbd> search · <kbd>N</kbd> new entry</p>
 <div id="toasts" aria-live="polite"></div>
 <script>
 /* Shows any fault on screen, so it can be reported with a screenshot */
@@ -657,7 +676,8 @@ function drawList(){
     const it=el("div","item "+r.state+(r.urgent?" urg":""));
     if(isChecker&&r.state==="Pending"&&tab==="Claim"){const c=el("input","chk");c.type="checkbox";c.checked=sel.has(r.id);c.onchange=()=>{c.checked?sel.add(r.id):sel.delete(r.id);drawList()};it.appendChild(c)}
     let th;
-    if(r.pic){th=el("img","th");th.src=r.pic;th.alt=r.item||"";th.onclick=()=>{$("big").src=r.pic;$("imgd").showModal()}}
+    const shot=r.pic||(r.opts&&r.opts.length?chosenOpt(r).pic:"");
+    if(shot){th=el("img","th");th.src=shot;th.alt=r.item||"";th.onclick=()=>zoom(shot)}
     else{th=el("div","th");th.appendChild(ic(tab==="Claim"?"card":"package"))}
     const mid=el("div","mid");
     mid.appendChild(keep(el("div","t",r.item)));
@@ -762,18 +782,84 @@ $("bset").onclick=()=>{const b=$("binputs");b.textContent="";
   $("bdlg").showModal()};
 $("bcancel").onclick=()=>$("bdlg").close();
 $("bsave").onclick=()=>{const v={};CATS.forEach(c=>{const n=parseFloat($("bg_"+c).value);v[c]=n>0?n:0});budgets=v;persist();$("bdlg").close();render()};
+/* ===== red highlight for missing or wrong boxes ===== */
+function clearMarks(box){box.querySelectorAll(".ferr").forEach(e=>e.remove());box.querySelectorAll(".invalid").forEach(e=>{e.classList.remove("invalid");e.removeAttribute("aria-invalid")})}
+function mark(id,msg){
+  const f=$(id);f.classList.add("invalid");f.setAttribute("aria-invalid","true");
+  const card=f.closest(".opt"),row=f.parentElement.classList.contains("row")?f.parentElement:null;
+  const after=card?null:row||f;
+  if(card){if(!card.querySelector(".ferr"))card.appendChild(el("p","ferr",msg))}
+  else if(!(after.nextElementSibling&&after.nextElementSibling.classList.contains("ferr")))after.insertAdjacentElement("afterend",el("p","ferr",msg));
+}
+function showBad(box,list){
+  clearMarks(box);list.forEach(x=>mark(x[0],x[1]));
+  const first=box.querySelector(".invalid");
+  if(first){first.scrollIntoView({block:"center"});first.focus({preventScroll:true})}
+}
+const MAIL=/^\S+@\S+\.\S+$/;
+/* Every problem in the entry form, in screen order */
+function checkForm(){
+  const out=[],bad=(id,msg)=>out.push([id,msg||"This is required."]),P=tab!=="Claim",val=id=>$(id).value.trim();
+  const need=id=>{if(!val(id))bad(id)};
+  const count=(id,required,min)=>{const v=val(id);if(v===""){if(required)bad(id)}else if(!(+v>=min))bad(id,min?"Enter 1 or more.":"This cannot be less than 0.")};
+  const email=()=>{if(val("f_email")&&!MAIL.test(val("f_email")))bad("f_email","Enter a valid email, or leave it empty.")};
+  need("f_item");
+  if(!P){
+    count("f_qty",true,1);count("f_price",true,0);need("f_by");email();
+    if(val("f_link")&&!safeUrl(val("f_link")))bad("f_link","The link must start with https://");
+    return out;
+  }
+  const total=pickedTotal(),low=isLow(total),utype=val("f_utype"),use=val("f_use");
+  count("f_stock",!(low||utype==="once"),0);
+  if(utype==="monthly")count("f_month",!low,0);
+  if(utype==="periodic"){const req=!low||!!val("f_pqty")||!!val("f_pmon");count("f_pqty",req,1);count("f_pmon",req,1)}
+  need("f_purpose");count("f_qty",true,1);
+  const n=daysUntil(use),old=editId&&rows.find(x=>x.id===editId);
+  if(!use)bad("f_use");
+  else if(n<0&&(!old||old.state==="Rejected"||old.need!==use))bad("f_use","Pick today or a later date.");
+  if(use&&n<=urgentDays()&&!val("f_urgwhy"))bad("f_urgwhy","It is urgent. Write a short reason.");
+  const L=readOpts(),started=L.filter(optStarted),single=!low&&$("f_single").checked;
+  const three=!low&&!single&&(lowLimit()===0||total!=null);
+  L.forEach(o=>{
+    if(!(optStarted(o)||three||(o.i===0&&!started.length)))return;
+    const msg=!optStarted(o)&&three?"Add 3 shops, or tick “only one supplier”.":"Fill in the boxes in red.",num=v=>v!==""&&+v>=0;
+    if(!o.where)bad("o"+o.i+"_where",msg);
+    if(!num(o.price))bad("o"+o.i+"_price",msg);
+    if(!num(o.days))bad("o"+o.i+"_days",msg);
+    if(o.link&&!safeUrl(o.link))bad("o"+o.i+"_link","The link must start with https://");
+  });
+  if(single&&!val("f_singlewhy"))bad("f_singlewhy");
+  const ck=document.querySelector('input[name="rec"]:checked');
+  if(started.length>1&&!(ck&&started.some(o=>o.i===+ck.value)))started.forEach(o=>bad("rec"+o.i,"Tick the one you recommend."));
+  else if(started.length===1&&ck&&started[0].i!==+ck.value)bad("rec"+ck.value,"Tick the one you recommend.");
+  if(!low)need("f_recwhy");
+  need("f_by");email();
+  return out;
+}
+let tried=false;
+/* After the first Save, the red marks update while the person types */
+function recheck(){if(!tried)return;const list=checkForm();clearMarks($("dlg"));list.forEach(x=>mark(x[0],x[1]));$("err").textContent=list.length?"Please fill in the boxes marked in red.":""}
+$("dlg").addEventListener("input",recheck);$("dlg").addEventListener("change",recheck);
+["rdlg","ldlg","sdlg"].forEach(d=>$(d).addEventListener("input",e=>{
+  const f=e.target;if(!f.classList.contains("invalid"))return;
+  f.classList.remove("invalid");f.removeAttribute("aria-invalid");
+  const a=f.parentElement.classList.contains("row")?f.parentElement:f;
+  if(!a.querySelector(".invalid")&&a.nextElementSibling&&a.nextElementSibling.classList.contains("ferr"))a.nextElementSibling.remove();
+}));
 /* ===== reject dialog ===== */
-function openReject(r){rejId=r.id;$("rwho").textContent=r.item+" · "+fmt(r.total);$("r_reason").value="";$("rerr").textContent="";$("rdlg").showModal()}
-$("rsave").onclick=()=>{const why=$("r_reason").value.trim();if(!why){$("rerr").textContent="Please write a reason.";return}decide(rejId,"Rejected",why,false);$("rdlg").close()};
+function openReject(r){rejId=r.id;$("rwho").textContent=r.item+" · "+fmt(r.total);$("r_reason").value="";$("rerr").textContent="";clearMarks($("rdlg"));$("rdlg").showModal()}
+$("rsave").onclick=()=>{const why=$("r_reason").value.trim();if(!why){showBad($("rdlg"),[["r_reason","Please write a reason."]]);return}decide(rejId,"Rejected",why,false);$("rdlg").close()};
 $("rcancel").onclick=()=>$("rdlg").close();
 /* ===== entry form ===== */
 const FV=id=>$(id).value.trim();
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return""}};
 const DEFDAYS=[["shopee",5,"online"],["lazada",5,"online"],["pinduoduo",30,"online"],["pdd",30,"online"],["mr diy",0,"store"],["mrdiy",0,"store"]];
-const readOpts=()=>[0,1,2].map(i=>{const g=k=>$("o"+i+"_"+k).value.trim();return{i:i,type:g("type"),where:g("where"),link:g("link"),price:g("price"),ship:g("ship"),days:g("days"),note:g("note")}});
-const optStarted=o=>!!(o.where||o.link||o.price||o.days||o.note);
+const opPics=["","",""];
+function showPic(i){const u=opPics[i];$("o"+i+"_pp").hidden=!u;if(u)$("o"+i+"_img").src=u;else $("o"+i+"_img").removeAttribute("src")}
+const readOpts=()=>[0,1,2].map(i=>{const g=k=>$("o"+i+"_"+k).value.trim();return{i:i,pic:opPics[i],type:g("type"),where:g("where"),link:g("link"),price:g("price"),ship:g("ship"),days:g("days"),note:g("note")}});
+const optStarted=o=>!!(o.where||o.link||o.price||o.days||o.note||o.pic);
 const optDone=o=>o.where&&o.price!==""&&!isNaN(+o.price)&&+o.price>=0&&o.days!==""&&!isNaN(+o.days)&&+o.days>=0;
-const optNum=o=>({i:o.i,type:o.type,where:o.where,link:o.link,price:+o.price,ship:+o.ship||0,days:+o.days,note:o.note});
+const optNum=o=>({i:o.i,type:o.type,where:o.where,link:o.link,price:+o.price,ship:+o.ship||0,days:+o.days,note:o.note,pic:o.pic||""});
 function updUtype(){if(tab==="Claim")return;const u=$("f_utype").value;$("w_month").hidden=u!=="monthly";$("w_per").hidden=u!=="periodic"}
 /* Urgency depends only on the Date of Usage */
 function updUrg(){
@@ -798,7 +884,7 @@ function updShops(){
   $("w_why").hidden=low;
   $("shopinfo").textContent=low?"Under "+fmt(lim)+": 1 shop is enough. Stock questions are optional.":need3?"Please compare 3 shops or platforms.":"Type the price. Under "+fmt(lim)+" needs only 1 shop.";
   const lab=(id,text,opt)=>$(id).textContent=text+(opt?" (optional)":" *");
-  lab("l_stock","How many do you have now?",low||once);lab("l_month","How many are used per month?",low);
+  lab("l_stock","Current stock quantity",low||once);lab("l_month","How many are used per month?",low);
   lab("l_pqty","Quantity used each time",low);lab("l_pmon","Used every how many months?",low);
 }
 $("moreopt").onclick=()=>{showAll=true;updShops()};
@@ -826,7 +912,8 @@ $("f_utype").onchange=()=>{updUtype();updShops()};$("f_single").onchange=updSing
 function fillOpts(r){
   [0,1,2].forEach(i=>{const o=((r&&r.opts)||[]).find(x=>x.i===i)||{};
     $("o"+i+"_type").value=o.type||"online";$("o"+i+"_where").value=o.where||"";$("o"+i+"_link").value=o.link||"";
-    $("o"+i+"_price").value=o.price!=null?o.price:"";$("o"+i+"_ship").value=o.ship||"";$("o"+i+"_days").value=o.days!=null?o.days:"";$("o"+i+"_note").value=o.note||""});
+    $("o"+i+"_price").value=o.price!=null?o.price:"";$("o"+i+"_ship").value=o.ship||"";$("o"+i+"_days").value=o.days!=null?o.days:"";$("o"+i+"_note").value=o.note||"";
+    opPics[i]=o.pic||(r&&r.pic&&r.rec===i?r.pic:"");$("o"+i+"_pic").value="";showPic(i)});
   document.querySelectorAll('input[name="rec"]').forEach(x=>x.checked=!!r&&r.rec===+x.value);
 }
 /* Opens a new form, an edit, a reorder, or a resubmit (edit of a rejected entry by its requester) */
@@ -856,7 +943,7 @@ function openForm(r,mode){
   $("f_pic").value="";$("f_rec").value="";$("err").textContent="";
   $("prev").hidden=!pic;if(pic)$("prev").src=pic;
   $("rprev").hidden=!rec;if(rec)$("rprev").src=rec;
-  updUtype();updUrg();updSingle();updPrev();$("dlg").showModal();
+  tried=false;clearMarks($("dlg"));updUtype();updUrg();updSingle();updPrev();$("dlg").showModal();
   if(re&&P)toast("Please re-check the prices and delivery time of each option.");
 }
 function shrink(f,max,q,cb){
@@ -867,50 +954,39 @@ function shrink(f,max,q,cb){
   rd.readAsDataURL(f);
 }
 $("f_pic").onchange=function(){if(this.files[0])shrink(this.files[0],420,.65,u=>{pic=u;$("prev").src=u;$("prev").hidden=false})};
+[0,1,2].forEach(i=>{
+  $("o"+i+"_pic").onchange=function(){if(this.files[0])shrink(this.files[0],420,.6,u=>{opPics[i]=u;showPic(i);updPrev();recheck()})};
+  $("o"+i+"_rm").onclick=()=>{opPics[i]="";$("o"+i+"_pic").value="";showPic(i);updPrev();recheck()};
+  $("o"+i+"_img").onclick=()=>zoom(opPics[i]);
+});
+function zoom(u){$("big").src=u;$("imgd").showModal()}
 $("f_rec").onchange=function(){if(this.files[0])shrink(this.files[0],900,.6,u=>{rec=u;$("rprev").src=u;$("rprev").hidden=false})};
 $("save").onclick=()=>{
   const P=tab!=="Claim",e=m=>{$("err").textContent=m};
   const item=FV("f_item"),qty=parseInt($("f_qty").value),by=FV("f_by"),email=FV("f_email");
-  if(!item||!(qty>=1)||!by)return e((P?"Product name":"Item")+", quantity and Requested by are required.");
-  if(email&&!/^\S+@\S+\.\S+$/.test(email))return e("Enter a valid email address or leave it empty.");
+  const problems=checkForm();tried=true;
+  if(problems.length){showBad($("dlg"),problems);return e("Please fill in the boxes marked in red.")}
+  clearMarks($("dlg"));e("");
   let d;
   if(P){
     const stock=parseFloat($("f_stock").value),use=$("f_use").value,utype=$("f_utype").value,purpose=FV("f_purpose");
-    const low=isLow(pickedTotal()),num=id=>$(id).value===""?null:parseFloat($(id).value),bad=v=>v!==null&&!(v>=0);
-    if(isNaN(stock)&&!(low||utype==="once"))return e("Existing stock quantity is required (type 0 if you have none).");
-    if(stock<0)return e("Stock cannot be less than 0.");
+    const low=isLow(pickedTotal()),num=id=>$(id).value===""?null:parseFloat($(id).value);
     let monthly=null,pqty=null,pmon=null;
     if(utype==="once")monthly=0;
-    if(utype==="monthly"){monthly=num("f_month");if(bad(monthly)||(monthly===null&&!low))return e("Monthly consume quantity is required.")}
-    if(utype==="periodic"){pqty=num("f_pqty");pmon=num("f_pmon");
-      if(!low||pqty!==null||pmon!==null){if(!(pqty>0)||!(pmon>=1))return e("Enter the quantity used each time and how many months between uses.");monthly=Math.round(pqty/pmon*100)/100}}
-    if(!purpose)return e("Purpose is required.");
-    if(!use)return e("Date of usage is required.");
+    if(utype==="monthly")monthly=num("f_month");
+    if(utype==="periodic"){pqty=num("f_pqty");pmon=num("f_pmon");if(pqty!==null&&pmon!==null)monthly=Math.round(pqty/pmon*100)/100}
     const n=daysUntil(use),urgent=n!=null&&n<=urgentDays();
-    const old=editId&&rows.find(x=>x.id===editId);
-    if(n<0&&(!old||old.state==="Rejected"||old.need!==use))return e("Date of usage is in the past. Pick today or a later date.");
-    if(urgent&&!FV("f_urgwhy"))return e("This request is urgent. Please write a short reason.");
     const single=!low&&$("f_single").checked,started=readOpts().filter(optStarted);
-    for(const o of started){if(!optDone(o))return e("Option "+LET[o.i]+" is incomplete: it needs a platform or store, a price and the number of days.");if(o.link&&!safeUrl(o.link))return e("Option "+LET[o.i]+": the link must start with https://")}
-    if(!started.length)return e("Add at least one shop with its price and days to arrive.");
-    if(!low){
-      if(started.length<(single?1:3))return e("Please give at least 3 options from different shops or platforms. If only one supplier exists, tick the box and explain.");
-      if(single&&!FV("f_singlewhy"))return e("Please explain why there is only one supplier.");
-    }
-    const ck=document.querySelector('input[name="rec"]:checked'),rr=ck||(started.length===1?{value:started[0].i}:null);
-    if(!rr||!started.some(o=>o.i===+rr.value))return e("Tick the option you recommend.");
-    if(!low&&!FV("f_recwhy"))return e("Please say in one line why you chose that option.");
+    const rr=document.querySelector('input[name="rec"]:checked')||{value:started[0].i};
     const opts=started.map(optNum),ch=opts.find(o=>o.i===+rr.value);
-    d={item:item,qty:qty,price:ch.price,ship:ch.ship,link:ch.link,cat:$("f_cat").value,urgent:urgent,date:$("f_date").value,by:by,email:email,note:"",pic:pic,receipt:"",
+    d={item:item,qty:qty,price:ch.price,ship:ch.ship,link:ch.link,cat:$("f_cat").value,urgent:urgent,date:$("f_date").value,by:by,email:email,note:"",pic:"",receipt:"",
       stock:isNaN(stock)?null:stock,utype:utype,monthly:monthly,pqty:pqty,pmon:pmon,purpose:purpose,need:use,brand:FV("f_brand"),specs:FV("f_specs"),
       urgWhy:urgent?FV("f_urgwhy"):"",opts:opts,rec:+rr.value,recWhy:FV("f_recwhy"),single:single,singleWhy:single?FV("f_singlewhy"):""};
   }else{
     const price=parseFloat($("f_price").value),link=FV("f_link");
-    if(isNaN(price)||price<0)return e("A valid unit price is required.");
-    if(link&&!safeUrl(link))return e("Link must start with https://");
     d={item:item,qty:qty,price:price,cat:$("f_cat").value,urgent:false,date:$("f_date").value,by:by,email:email,link:link,note:FV("f_note"),pic:pic,receipt:rec};
   }
-  if(JSON.stringify(d).length>235000)return e("Images are too big. Remove one and try again.");
+  if(JSON.stringify(d).length>400000)return e("Images are too big. Remove one and try again.");
   if(!editId){
     const k=item.toLowerCase(),lk=(d.link||"").toLowerCase();
     const dup=raw.find(r=>Date.now()-new Date(r.date||r.created).getTime()<30*864e5&&((r.item||"").trim().toLowerCase()===k||(lk&&(r.link||"").trim().toLowerCase()===lk)));
@@ -960,7 +1036,7 @@ function needFlags(r){
 }
 function factsBox(r){
   const b=el("div","facts"),add=(k,v,wide)=>{if(v===""||v==null)return;const d=el("div",wide?"w":"");d.appendChild(el("small",null,k));d.appendChild(keep(el("span",null,String(v))));b.appendChild(d)};
-  add("Existing stock",r.stock);add("Usage",tr(usageText(r)));add("Order qty",r.qty);add("Date of usage",r.need);add("Preferred brand",r.brand);
+  add("Current stock",r.stock);add("Usage",tr(usageText(r)));add("Order qty",r.qty);add("Date of usage",r.need);add("Preferred brand",r.brand);
   add("Purpose",r.purpose,1);if(r.urgent)add("Why urgent",r.urgWhy,1);add("Why this option",r.recWhy,1);add("Other specs",r.specs,1);
   if(r.prevReason&&r.state==="Pending")add("Resubmitted. Rejected before because",r.prevReason,1);
   if(r.single)add("Only one supplier",r.singleWhy||tr("Yes"),1);
@@ -999,6 +1075,7 @@ function compareTable(r){
   const row=(label,fn,cls)=>{const tr=document.createElement("tr");tr.appendChild(el("th","rl",label));
     L.forEach(o=>{const td=document.createElement("td"),v=fn(o);if(v!=null&&typeof v==="object")td.appendChild(v);else td.textContent=v==null?"":String(v);const c=cls?cls(o):"";if(c)td.className=c;tr.appendChild(td)});t.appendChild(tr)};
   row("Where",o=>keep(ib("span","wh",o.type==="store"?"store":"globe",o.where)));
+  if(L.some(o=>o.pic))row("Picture",o=>{if(!o.pic)return"-";const im=el("img","opth");im.src=o.pic;im.alt="";im.onclick=()=>zoom(o.pic);return im});
   row("Price × qty",o=>fmt(o.price)+" × "+(r.qty||1));
   row("Delivery / travel",o=>fmt(o.ship||0));
   const top=Math.max.apply(null,L.map(o=>o.total))||1;
@@ -1025,7 +1102,7 @@ function openSettings(first){
   setupFirst=!!first;const A=loadAppr(),m=mailCfg();
   [0,1].forEach(i=>{const a=A[i]||{};$("a"+i+"_name").value=a.name||"";$("a"+i+"_email").value=a.email||"";$("a"+i+"_pin").value=a.pin||""});
   $("m_urgent").value=urgentDays();$("m_limit").value=lowLimit();$("m_service").value=m.service||"";$("m_template").value=m.template||"";$("m_key").value=m.key||"";$("m_site").value=m.siteUrl||"";
-  $("sdt").textContent=first?"Set up the two approvers":"Settings";$("serr").textContent="";$("sdlg").showModal();
+  $("sdt").textContent=first?"Set up the two approvers":"Settings";$("serr").textContent="";clearMarks($("sdlg"));$("sdlg").showModal();
 }
 function readSettings(){
   const A=[0,1].map(i=>({name:FV("a"+i+"_name"),email:FV("a"+i+"_email"),pin:$("a"+i+"_pin").value.trim()}));
@@ -1033,10 +1110,15 @@ function readSettings(){
 }
 $("ssave").onclick=()=>{
   const x=readSettings(),A=x.A,e=m=>{$("serr").textContent=m};
-  if(A.some(a=>!a.name))return e("Both approvers need a name.");
-  if(A[0].name.toLowerCase()===A[1].name.toLowerCase())return e("The two approvers must be different people.");
-  if(A.some(a=>a.pin.length<4))return e("Each PIN needs at least 4 characters.");
-  if(A.some(a=>a.email&&!/^\S+@\S+\.\S+$/.test(a.email)))return e("Check the email addresses.");
+  const bad=[];
+  A.forEach((a,i)=>{
+    if(!a.name)bad.push(["a"+i+"_name","This is required."]);
+    else if(i===1&&a.name.toLowerCase()===A[0].name.toLowerCase())bad.push(["a1_name","Choose a different name."]);
+    if(a.email&&!MAIL.test(a.email))bad.push(["a"+i+"_email","Check this email."]);
+    if(a.pin.length<4)bad.push(["a"+i+"_pin","At least 4 characters."]);
+  });
+  showBad($("sdlg"),bad);
+  if(bad.length)return e("Please fill in the boxes marked in red.");
   try{localStorage.setItem("pch_appr",JSON.stringify(A));localStorage.setItem("pch_mail",JSON.stringify(x.M));localStorage.setItem("pch_conf",JSON.stringify({urgentDays:x.U>=0?x.U:urgentDays(),lowLimit:x.L>=0?x.L:lowLimit()}))}catch(err){return e("Could not save in this browser.")}
   if(approver){const a=approvers()[approver.i];if(a)approver=Object.assign({i:approver.i},a)}
   $("sdlg").close();setRole();render();toast("Settings saved");
@@ -1053,11 +1135,11 @@ $("settings").onclick=()=>openSettings(false);
 function openLogin(){
   const s=$("l_who");s.textContent="";
   approvers().forEach((a,i)=>{const o=keep(el("option",null,a.name));o.value=i;s.appendChild(o)});
-  $("l_pin").value="";$("lerr").textContent="";$("ldlg").showModal();$("l_pin").focus();
+  $("l_pin").value="";$("lerr").textContent="";clearMarks($("ldlg"));$("ldlg").showModal();$("l_pin").focus();
 }
 $("lgo").onclick=()=>{
   const A=approvers(),i=+$("l_who").value,a=A[i];
-  if(!a||$("l_pin").value!==a.pin){$("lerr").textContent="Wrong PIN.";return}
+  if(!a||$("l_pin").value!==a.pin){showBad($("ldlg"),[["l_pin","Wrong PIN."]]);return}
   approver=Object.assign({i:i},a);isChecker=true;try{sessionStorage.setItem("pch_in",String(i))}catch(e){}
   $("ldlg").close();setRole();render();toast("Welcome, "+a.name);
 };
@@ -1136,7 +1218,7 @@ const GP=[
   w:()=>'<div class="wf">'+TABSW(1)+'<div class="w-bar"><span class="w-in">Search…</span><span class="w-btn">+ Add procurement'+PN(2)+'</span></div>'+CARDW(null,3)+'</div>',
   l:["Open the Procurement tab.","Press Add procurement.","Your request appears here with its status."]},
  {k:"The form",t:"Fill in the form",s:"Fields marked * are needed.",
-  w:()=>'<div class="wf">'+FLD("Product name *","A4 paper",1)+'<div class="w-r">'+FLD("Stock now *","2",2)+FLD("How used *","Every month")+'</div>'+FLD("Purpose *","Printing for the admin team",3)+'<div class="w-r">'+FLD("Order qty *","4")+FLD("Date of usage *","20 Dec",4)+'</div></div>',
+  w:()=>'<div class="wf">'+FLD("Product name *","A4 paper",1)+'<div class="w-r">'+FLD("Current stock *","2",2)+FLD("How used *","Every month")+'</div>'+FLD("Purpose *","Printing for the admin team",3)+'<div class="w-r">'+FLD("Order qty *","4")+FLD("Date of usage *","20 Dec",4)+'</div></div>',
   l:["What you need.","What you have now, and how much you use.","What it is for, and which team.","The day you need it."]},
  {k:"3 options",t:"Compare shops",s:"Under RM "+lowLimit()+": 1 shop is enough. Otherwise give 3.",
   w:()=>'<div class="wf">'+OPTW(1,"A","Mr DIY (local store)","RM 62 + RM 3 delivery · same day",1,2)+OPTW(0,"B","Shopee","RM 58 + RM 6 delivery · 4 days")+OPTW(0,"C","Pinduoduo","RM 44 + RM 4.50 delivery · 30 days")+FLD("Why this option? *","Cheapest that arrives in time",3)+'</div>',
@@ -1495,6 +1577,25 @@ search ·|cari ·
 new entry|tambah baru
 Order qty *|Kuantiti pesanan *
 Printing for the admin team|Cetakan untuk pasukan admin
+This is required.|Wajib diisi.
+Enter 1 or more.|Masukkan 1 atau lebih.
+This cannot be less than 0.|Tidak boleh kurang daripada 0.
+Enter a valid email, or leave it empty.|Masukkan e-mel yang sah, atau biarkan kosong.
+Pick today or a later date.|Pilih hari ini atau selepasnya.
+It is urgent. Write a short reason.|Ini segera. Tulis sebab ringkas.
+Fill in the boxes in red.|Isi kotak berwarna merah.
+The link must start with https://|Pautan mesti bermula dengan https://
+Add 3 shops, or tick “only one supplier”.|Tambah 3 kedai, atau tandakan “hanya satu pembekal”.
+Please fill in the boxes marked in red.|Sila isi kotak yang bertanda merah.
+Choose a different name.|Pilih nama yang berbeza.
+At least 4 characters.|Sekurang-kurangnya 4 aksara.
+Check this email.|Semak e-mel ini.
+Current stock quantity *|Kuantiti stok semasa *
+Current stock quantity (optional)|Kuantiti stok semasa (tidak wajib)
+Current stock|Stok semasa
+Current stock *|Stok semasa *
+Picture|Gambar
+Remove picture|Buang gambar
 Start|Mula
 Welcome|Selamat datang
 Everything starts from this screen.|Semuanya bermula di skrin ini.
