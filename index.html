@@ -328,6 +328,11 @@ dialog.guide[open]{display:flex;flex-direction:column}
 @media (max-width:560px){.opt .row{flex-wrap:wrap}.opt .row>*{flex:1 1 130px}}
 .w-t2 em .pin{right:-20px}
 .gdots{flex-wrap:nowrap;gap:3px}.gdots i{width:6px;height:6px;flex:none}.gdots i.on{width:14px}
+
+#moreopt{width:100%;border-style:dashed;color:var(--ac)}
+#shopinfo{margin:12px 0 10px}
+.hero h1{padding-right:54px}
+.gnav{gap:6px}.gnav button{flex:none;padding:9px 11px}.gdots{min-width:0;overflow:hidden}
 </style>
 </head>
 <body>
@@ -382,7 +387,7 @@ dialog.guide[open]{display:flex;flex-direction:column}
 <symbol id="i-chevr" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 </defs></svg>
 <datalist id="plats"><option value="Shopee"><option value="Pinduoduo (PDD)"><option value="Lazada"><option value="Mr DIY"><option value="Other local store"></datalist>
-<div class="hero"><span class="orb o1"></span><span class="orb o2"></span><div class="in"><h1><span class="logo"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></span>Procurement &amp; Claims Hub</h1><p>Every request in one place: item, price, photo and a link to check.</p><p id="role" style="font-size:13px;margin-top:10px"></p><button id="help" class="helpbtn" aria-label="How to use this site" title="How to use this site"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></button><div class="hbtns"><button id="login"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Approver login</button><button id="settings" hidden><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Settings</button><button id="bell" title="Updates"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Updates<span id="bn" class="bn" hidden></span></button><button id="theme" title="Switch theme"><svg class="ic" aria-hidden="true"><use href="#i-contrast"/></svg>Auto</button></div></div></div>
+<div class="hero"><span class="orb o1"></span><span class="orb o2"></span><div class="in"><h1><span class="logo"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></span>Procurement &amp; Claims Hub</h1><p>Every request in one place: item, price, photo and a link to check.</p><p id="role" style="font-size:13px;margin-top:10px"></p><button id="help" class="helpbtn" aria-label="How to use this site" title="How to use this site"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></button><div class="hbtns"><button id="login"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Approver login</button><button id="settings" hidden><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Settings</button><button id="bell" title="Updates"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Updates<span id="bn" class="bn" hidden></span></button><button id="lang" translate="no">Bahasa Melayu</button><button id="theme" title="Switch theme"><svg class="ic" aria-hidden="true"><use href="#i-contrast"/></svg>Auto</button></div></div></div>
 <div class="wrap">
   <div id="note"></div>
   <div class="tabs" id="tabs"></div>
@@ -410,7 +415,7 @@ dialog.guide[open]{display:flex;flex-direction:column}
     <div class="g2">
       <div class="card"><h3>Spending by month</h3><div id="c1"></div></div>
       <div class="card"><h3>By category</h3><div id="c2"></div></div>
-      <div class="card"><h3>By person</h3><div id="c3"></div></div>
+      <div class="card"><h3>By person</h3><div id="c3" translate="no"></div></div>
     </div>
     <p class="m">Charts count approved spending only (including purchased/reimbursed).</p>
     <p class="m">Data is saved in this browser only. Use Backup and Restore to move data to another computer or share it.</p>
@@ -419,12 +424,12 @@ dialog.guide[open]{display:flex;flex-direction:column}
 <dialog id="dlg" class="wide">
   <h3 id="dt" style="margin:0">New procurement request</h3>
   <div class="flag warn" id="f_rejnote" hidden></div>
-  <p class="hint" id="fhint">Fields with * are needed. Give 3 options and order early.</p>
+  <p class="hint" id="fhint">Fields with * are needed. Small orders need only 1 shop. Order early.</p>
   <h4 class="step pf">1. What do you need?</h4>
   <label id="l_item">Product Name *</label><input id="f_item" maxlength="120">
-  <div class="row pf"><div><label>How many do you have now? *</label><input id="f_stock" type="number" min="0" step="1" inputmode="numeric"></div><div><label>How is it used? *</label><select id="f_utype"><option value="monthly">Every month</option><option value="periodic">Every few months</option><option value="once">One-time need</option></select></div></div>
-  <div class="pf" id="w_month"><label>How many are used per month? *</label><input id="f_month" type="number" min="0" step="1" inputmode="numeric"></div>
-  <div class="row pf" id="w_per" hidden><div><label>Quantity used each time *</label><input id="f_pqty" type="number" min="1" step="1" inputmode="numeric"></div><div><label>Used every how many months? *</label><input id="f_pmon" type="number" min="1" step="1" inputmode="numeric"></div></div>
+  <div class="row pf"><div><label id="l_stock">How many do you have now? *</label><input id="f_stock" type="number" min="0" step="1" inputmode="numeric"></div><div><label>How is it used? *</label><select id="f_utype"><option value="monthly">Every month</option><option value="periodic">Every few months</option><option value="once">One-time need</option></select></div></div>
+  <div class="pf" id="w_month"><label id="l_month">How many are used per month? *</label><input id="f_month" type="number" min="0" step="1" inputmode="numeric"></div>
+  <div class="row pf" id="w_per" hidden><div><label id="l_pqty">Quantity used each time *</label><input id="f_pqty" type="number" min="1" step="1" inputmode="numeric"></div><div><label id="l_pmon">Used every how many months? *</label><input id="f_pmon" type="number" min="1" step="1" inputmode="numeric"></div></div>
   <div class="pf"><label>What is it for? *</label><textarea id="f_purpose" rows="2" maxlength="300" placeholder="What is it for, and which team will use it?"></textarea></div>
   <div class="row"><div><label id="l_qty">Order Quantity *</label><input id="f_qty" type="number" min="1" step="1" value="1" inputmode="numeric"></div><div class="cf"><label>Unit price (RM) *</label><input id="f_price" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
   <div class="pf"><label>Date of Usage *</label><input id="f_use" type="date"></div>
@@ -434,7 +439,7 @@ dialog.guide[open]{display:flex;flex-direction:column}
   <details class="pf more"><summary>More details (optional): preferred brand, other specs</summary><label>Preferred Brand</label><input id="f_brand" maxlength="60"><label>Other Required Specs</label><textarea id="f_specs" rows="2" maxlength="300" placeholder="Size, colour, model, certificate…"></textarea></details>
   <div class="pf" id="w_opts">
     <h4 class="step">2. Where to buy?</h4>
-    <label>Compare 3 shops or platforms *</label>
+    <div class="flag info" id="shopinfo"></div>
     <div id="opts"><div class="opt" id="opt0">
       <div class="oh"><label class="ck"><input type="radio" name="rec" value="0"> Option A</label><span class="m">Tick if you recommend it</span></div>
       <div class="row"><div class="g2w"><input id="o0_where" list="plats" maxlength="60" placeholder="Platform or store *" aria-label="Option A platform or store"></div><div><select id="o0_type" aria-label="Option A type"><option value="online">Online</option><option value="store">Local store</option></select></div></div>
@@ -451,9 +456,10 @@ dialog.guide[open]{display:flex;flex-direction:column}
       <div class="row"><input id="o2_price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Unit price RM *" aria-label="Option C unit price"><input id="o2_ship" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Delivery RM" aria-label="Option C delivery"><input id="o2_days" type="number" min="0" step="1" inputmode="numeric" placeholder="Days to arrive *" aria-label="Option C days"></div>
       <div class="row"><input id="o2_link" type="url" placeholder="Link (optional for stores)" aria-label="Option C link"><input id="o2_note" maxlength="120" placeholder="Note: quality / stock" aria-label="Option C note"></div>
     </div></div>
-    <label class="ck"><input type="checkbox" id="f_single"> Only one supplier is available for this item</label>
+    <button type="button" id="moreopt">+ Add another shop</button>
+    <label class="ck" id="l_single"><input type="checkbox" id="f_single"> Only one supplier is available for this item</label>
     <div id="w_single" hidden><input id="f_singlewhy" maxlength="160" placeholder="Why only one supplier?" style="margin-top:6px"></div>
-    <label>Why this option? *</label><input id="f_recwhy" maxlength="160" placeholder="One line, e.g. cheapest that arrives in time">
+    <div id="w_why"><label>Why this option? *</label><input id="f_recwhy" maxlength="160" placeholder="One line, e.g. cheapest that arrives in time"></div>
     <p class="m" id="f_tot" style="margin:8px 0 0"></p>
     <div id="o_prev"></div>
   </div>
@@ -470,7 +476,7 @@ dialog.guide[open]{display:flex;flex-direction:column}
 </dialog>
 <dialog id="rdlg">
   <h3 style="margin:0">Reject entry</h3>
-  <p class="m" id="rwho"></p>
+  <p class="m" id="rwho" translate="no"></p>
   <label>Reason for rejection *</label><textarea id="r_reason" rows="3" maxlength="300" placeholder="e.g. Price too high, please get a cheaper quote"></textarea>
   <p class="m" id="rerr" style="color:var(--no)"></p>
   <div class="row" style="margin-top:10px"><button id="rcancel">Cancel</button><button class="p" id="rsave" style="background:var(--no)">Reject</button></div>
@@ -506,6 +512,8 @@ dialog.guide[open]{display:flex;flex-direction:column}
   <input id="a1_pin" type="password" placeholder="PIN (at least 4 characters)" style="margin-top:8px;width:100%" autocomplete="off">
   <label>Urgent limit</label>
   <input id="m_urgent" type="number" min="0" step="1" placeholder="Urgent if needed within … days (default 21)" style="width:100%">
+  <label>One shop is enough below (RM)</label>
+  <input id="m_limit" type="number" min="0" step="1" placeholder="Default 50. Type 0 to always need 3" style="width:100%">
   <label>Email notifications (EmailJS)</label>
   <p class="hint">Create a free account at emailjs.com, add an email service and a template that uses {{to_email}}, {{subject}} and {{message}}. Then paste the IDs here. Leave empty to use only the bell.</p>
   <div class="row" style="margin-top:8px"><input id="m_service" placeholder="Service ID"><input id="m_template" placeholder="Template ID"></div>
@@ -525,7 +533,7 @@ dialog.guide[open]{display:flex;flex-direction:column}
   <div style="margin-top:12px"><button id="nclose">Close</button></div>
 </dialog>
 <dialog id="imgd"><img id="big" alt="" style="width:100%;border-radius:10px"><div style="margin-top:10px"><button id="imgx">Close</button></div></dialog>
-<p class="foot">Version 8 · Shortcuts: <kbd>/</kbd> search · <kbd>N</kbd> new entry</p>
+<p class="foot">Version 9 · Shortcuts: <kbd>/</kbd> search · <kbd>N</kbd> new entry</p>
 <div id="toasts" aria-live="polite"></div>
 <script>
 /* Shows any fault on screen, so it can be reported with a screenshot */
@@ -537,7 +545,7 @@ const CATS=["Office","Travel","IT","Food","Maintenance","Other"];
 const TABS=[["Procurement","Procurement","cart"],["Claim","Claims","card"],["Overview","Overview","chart"]];
 const KEY="pch_v1";
 /* Seed settings: fill in so every copy shares the same approvers and email service. */
-const SEED={approvers:[{name:"",email:"",pin:""},{name:"",email:"",pin:""}],mail:{service:"",template:"",key:"",siteUrl:""},urgentDays:21};
+const SEED={approvers:[{name:"",email:"",pin:""},{name:"",email:"",pin:""}],mail:{service:"",template:"",key:"",siteUrl:""},urgentDays:21,lowLimit:50};
 const SORTS={
   urgent:(a,b)=>(!!b.urgent-!!a.urgent)||(b.date||"").localeCompare(a.date||"")||(b.created||0)-(a.created||0),
   old:(a,b)=>(a.date||"").localeCompare(b.date||"")||(a.created||0)-(b.created||0),
@@ -546,6 +554,7 @@ const SORTS={
 };
 /* ===== utils ===== */
 const $=i=>document.getElementById(i);
+function keep(e){e.setAttribute("translate","no");return e}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 const fmt=n=>"RM "+Number(n||0).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2});
 const safeUrl=u=>/^https:\/\//i.test(u||"")?u:"";
@@ -651,7 +660,7 @@ function drawList(){
     if(r.pic){th=el("img","th");th.src=r.pic;th.alt=r.item||"";th.onclick=()=>{$("big").src=r.pic;$("imgd").showModal()}}
     else{th=el("div","th");th.appendChild(ic(tab==="Claim"?"card":"package"))}
     const mid=el("div","mid");
-    mid.appendChild(el("div","t",r.item));
+    mid.appendChild(keep(el("div","t",r.item)));
     const meta=el("div","m");
     if(r.urgent)meta.appendChild(ib("span","badge b-urg","flame","Urgent"));
     meta.appendChild(ib("span","badge b-"+r.state,{Pending:"clock",Approved:"circlecheck",Rejected:"ban",Done:"flag"}[r.state],r.state==="Done"?doneWord(r.type):r.state==="Approved"?"Approved · awaiting "+(r.type==="Claim"?"reimbursement":"purchase"):r.state));
@@ -660,11 +669,11 @@ function drawList(){
     mid.appendChild(meta);
     const who=el("div","who"),av=el("span","av",(r.by||"?").trim().slice(0,1).toUpperCase());
     av.style.setProperty("--h",String([...(r.by||"")].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360));
-    who.appendChild(av);who.appendChild(document.createTextNode([r.by,r.date].filter(Boolean).join(" · ")));mid.appendChild(who);
-    if(r.type==="Procurement"&&r.stock!=null)mid.appendChild(factsBox(r));
+    who.appendChild(av);who.appendChild(keep(el("span",null,[r.by,r.date].filter(Boolean).join(" · "))));mid.appendChild(who);
+    if(r.type==="Procurement"&&r.purpose)mid.appendChild(factsBox(r));
     if(r.opts&&r.opts.length){const co=chosenOpt(r);mid.appendChild(ib("div","m nt",co.type==="store"?"store":"globe","Recommended: "+co.where+" · "+fmt(r.total)+" · "+(Number(co.days)===0?"same day":co.days+" day(s)")));if(openT.has(r.id))mid.appendChild(compareTable(r))}
-    if(r.note)mid.appendChild(ib("div","m nt","note",r.note));
-    if(r.state==="Rejected"&&r.reason){const w=el("div","why");w.appendChild(el("b",null,"Reason for rejection"));w.appendChild(document.createTextNode(r.reason));mid.appendChild(w)}
+    if(r.note)mid.appendChild(keep(ib("div","m nt","note",r.note)));
+    if(r.state==="Rejected"&&r.reason){const w=el("div","why");w.appendChild(el("b",null,"Reason for rejection"));w.appendChild(keep(el("span",null,r.reason)));mid.appendChild(w)}
     if(r.apBy&&r.state!=="Pending")mid.appendChild(ib("div","m nt","shield",(r.state==="Rejected"?"Rejected":r.state==="Done"?doneWord(r.type):"Approved")+" by "+r.apBy));
     const u=safeUrl(r.link);
     if(u){const a=ib("a","link","external","Open link");a.href=u;a.target="_blank";a.rel="noopener noreferrer";mid.appendChild(a)}
@@ -695,7 +704,7 @@ function drawList(){
     it.appendChild(th);it.appendChild(mid);it.appendChild(pr);
     if(openC.has(r.id)){
       const cm=el("div","cm");
-      list.forEach(c=>{const d=el("div","c"+(c.chk?" chk2":""));d.appendChild(el("small",null,(c.chk?"Approver"+(c.who?" · "+c.who:""):"Requester")+" · "+new Date(c.at).toLocaleString("en-MY",{dateStyle:"medium",timeStyle:"short"})));d.appendChild(document.createTextNode(c.text));cm.appendChild(d)});
+      list.forEach(c=>{const d=el("div","c"+(c.chk?" chk2":""));d.appendChild(el("small",null,(c.chk?"Approver"+(c.who?" · "+c.who:""):"Requester")+" · "+new Date(c.at).toLocaleString("en-MY",{dateStyle:"medium",timeStyle:"short"})));d.appendChild(keep(el("span",null,c.text)));cm.appendChild(d)});
       const row=el("div","row"),inp=document.createElement("input");inp.placeholder=isChecker?"Ask a question, e.g. any cheaper option?":"Reply…";inp.maxLength=300;inp.value=drafts[r.id]||"";
       inp.oninput=()=>{drafts[r.id]=inp.value};
       const send=el("button","p","Send");send.style.flex="none";
@@ -774,22 +783,42 @@ function updUrg(){
   if(n!=null){b.className="flag pf "+(u?"warn":"ok");b.appendChild(ic(u?"alert":"circlecheck"));b.appendChild(document.createTextNode(u?"Needed in "+n+" day(s): URGENT (limit "+lim+" days). Please give a short reason.":"Needed in "+n+" day(s): not urgent. Plan early and choose the cheapest option."))}
   $("w_urg").hidden=!u;
 }
-function updSingle(){if(tab==="Claim")return;$("w_single").hidden=!$("f_single").checked}
+let showAll=false;
+function pickedTotal(){
+  const L=readOpts(),rr=document.querySelector('input[name="rec"]:checked'),has=o=>o&&o.price!==""&&+o.price>=0;
+  const o=rr&&has(L[+rr.value])?L[+rr.value]:L.find(has);
+  return o?(parseInt($("f_qty").value)||1)*+o.price+(+o.ship||0):null;
+}
+function updShops(){
+  if(tab==="Claim")return;
+  const lim=lowLimit(),t=pickedTotal(),low=isLow(t),need3=lim===0||(t!=null&&!low),L=readOpts(),once=$("f_utype").value==="once";
+  [1,2].forEach(i=>$("opt"+i).hidden=!(need3||showAll||optStarted(L[i])));
+  $("moreopt").hidden=!($("opt1").hidden||$("opt2").hidden);
+  $("l_single").hidden=!need3;$("w_single").hidden=!need3||!$("f_single").checked;
+  $("w_why").hidden=low;
+  $("shopinfo").textContent=low?"Under "+fmt(lim)+": 1 shop is enough. Stock questions are optional.":need3?"Please compare 3 shops or platforms.":"Type the price. Under "+fmt(lim)+" needs only 1 shop.";
+  const lab=(id,text,opt)=>$(id).textContent=text+(opt?" (optional)":" *");
+  lab("l_stock","How many do you have now?",low||once);lab("l_month","How many are used per month?",low);
+  lab("l_pqty","Quantity used each time",low);lab("l_pmon","Used every how many months?",low);
+}
+$("moreopt").onclick=()=>{showAll=true;updShops()};
+function updSingle(){updShops()}
 function draftEntry(){
   const rr=document.querySelector('input[name="rec"]:checked'),n=daysUntil($("f_use").value);
   return{qty:parseInt($("f_qty").value)||1,need:$("f_use").value,date:today(),urgent:n!=null&&n<=urgentDays(),
-    opts:readOpts().filter(optDone).map(optNum),rec:rr?+rr.value:null,recWhy:FV("f_recwhy")};
+    opts:readOpts().filter(optDone).map(optNum),rec:rr?+rr.value:(readOpts().filter(optDone).length===1?readOpts().filter(optDone)[0].i:null),recWhy:FV("f_recwhy")};
 }
 function updPrev(){
+  updShops();
   if(tab==="Claim"){const n=(parseInt($("f_qty").value)||0)*(parseFloat($("f_price").value)||0);$("f_tot").textContent=n?"Total: "+fmt(n):"";return}
   const d=draftEntry(),box=$("o_prev");box.textContent="";
-  if(d.opts.length>=2)box.appendChild(compareTable(d));else box.appendChild(el("p","m","Fill in at least two options to see the comparison table."));
+  if(d.opts.length>=2)box.appendChild(compareTable(d));else if(!isLow(pickedTotal()))box.appendChild(el("p","m","Fill in at least two options to see the comparison table."));
   const c=d.opts.find(o=>o.i===d.rec);
   $("f_tot").textContent=c?"Total for your pick: "+fmt(d.qty*c.price+c.ship)+" ("+d.qty+" × "+fmt(c.price)+(c.ship?" + "+fmt(c.ship)+" delivery":"")+")":"";
 }
 ["f_qty","f_price","f_use","f_recwhy"].forEach(i=>$(i).addEventListener("input",()=>{updUrg();updPrev()}));
 $("w_opts").addEventListener("input",updPrev);$("w_opts").addEventListener("change",updPrev);
-$("f_utype").onchange=updUtype;$("f_single").onchange=updSingle;
+$("f_utype").onchange=()=>{updUtype();updShops()};$("f_single").onchange=updSingle;
 [0,1,2].forEach(i=>$("o"+i+"_where").addEventListener("input",()=>{
   const v=$("o"+i+"_where").value.toLowerCase(),m=DEFDAYS.find(x=>v.includes(x[0]));
   if(m){$("o"+i+"_type").value=m[2];if($("o"+i+"_days").value==="")$("o"+i+"_days").value=m[1]}
@@ -819,7 +848,7 @@ function openForm(r,mode){
   $("f_purpose").value=r?r.purpose||"":"";$("f_use").value=keep?r.need||"":"";$("f_brand").value=r?r.brand||"":"";
   $("f_urgwhy").value=r?r.urgWhy||"":"";$("f_specs").value=r?r.specs||"":"";
   $("f_single").checked=!!(r&&r.single);$("f_singlewhy").value=r?r.singleWhy||"":"";$("f_recwhy").value=r?r.recWhy||"":"";
-  fillOpts(P?r:null);
+  fillOpts(P?r:null);showAll=false;
   $("f_cat").value=r?r.cat:"Office";
   $("f_date").value=keep&&!(rj&&P)?(r.date||""):today();
   $("f_by").value=r?r.by||"":LS("pch_name");$("f_email").value=r?r.email||"":LS("pch_email");
@@ -847,26 +876,33 @@ $("save").onclick=()=>{
   let d;
   if(P){
     const stock=parseFloat($("f_stock").value),use=$("f_use").value,utype=$("f_utype").value,purpose=FV("f_purpose");
-    if(isNaN(stock)||stock<0)return e("Existing stock quantity is required (type 0 if you have none).");
-    let monthly=0,pqty=null,pmon=null;
-    if(utype==="monthly"){monthly=parseFloat($("f_month").value);if(isNaN(monthly)||monthly<0)return e("Monthly consume quantity is required.")}
-    if(utype==="periodic"){pqty=parseFloat($("f_pqty").value);pmon=parseFloat($("f_pmon").value);if(!(pqty>0)||!(pmon>=1))return e("Enter the quantity used each time and how many months between uses.");monthly=Math.round(pqty/pmon*100)/100}
+    const low=isLow(pickedTotal()),num=id=>$(id).value===""?null:parseFloat($(id).value),bad=v=>v!==null&&!(v>=0);
+    if(isNaN(stock)&&!(low||utype==="once"))return e("Existing stock quantity is required (type 0 if you have none).");
+    if(stock<0)return e("Stock cannot be less than 0.");
+    let monthly=null,pqty=null,pmon=null;
+    if(utype==="once")monthly=0;
+    if(utype==="monthly"){monthly=num("f_month");if(bad(monthly)||(monthly===null&&!low))return e("Monthly consume quantity is required.")}
+    if(utype==="periodic"){pqty=num("f_pqty");pmon=num("f_pmon");
+      if(!low||pqty!==null||pmon!==null){if(!(pqty>0)||!(pmon>=1))return e("Enter the quantity used each time and how many months between uses.");monthly=Math.round(pqty/pmon*100)/100}}
     if(!purpose)return e("Purpose is required.");
     if(!use)return e("Date of usage is required.");
     const n=daysUntil(use),urgent=n!=null&&n<=urgentDays();
     const old=editId&&rows.find(x=>x.id===editId);
     if(n<0&&(!old||old.state==="Rejected"||old.need!==use))return e("Date of usage is in the past. Pick today or a later date.");
     if(urgent&&!FV("f_urgwhy"))return e("This request is urgent. Please write a short reason.");
-    const single=$("f_single").checked,started=readOpts().filter(optStarted);
+    const single=!low&&$("f_single").checked,started=readOpts().filter(optStarted);
     for(const o of started){if(!optDone(o))return e("Option "+LET[o.i]+" is incomplete: it needs a platform or store, a price and the number of days.");if(o.link&&!safeUrl(o.link))return e("Option "+LET[o.i]+": the link must start with https://")}
-    if(started.length<(single?1:3))return e("Please give at least 3 options from different shops or platforms. If only one supplier exists, tick the box and explain.");
-    if(single&&!FV("f_singlewhy"))return e("Please explain why there is only one supplier.");
-    const rr=document.querySelector('input[name="rec"]:checked');
+    if(!started.length)return e("Add at least one shop with its price and days to arrive.");
+    if(!low){
+      if(started.length<(single?1:3))return e("Please give at least 3 options from different shops or platforms. If only one supplier exists, tick the box and explain.");
+      if(single&&!FV("f_singlewhy"))return e("Please explain why there is only one supplier.");
+    }
+    const ck=document.querySelector('input[name="rec"]:checked'),rr=ck||(started.length===1?{value:started[0].i}:null);
     if(!rr||!started.some(o=>o.i===+rr.value))return e("Tick the option you recommend.");
-    if(!FV("f_recwhy"))return e("Please say in one line why you chose that option.");
+    if(!low&&!FV("f_recwhy"))return e("Please say in one line why you chose that option.");
     const opts=started.map(optNum),ch=opts.find(o=>o.i===+rr.value);
     d={item:item,qty:qty,price:ch.price,ship:ch.ship,link:ch.link,cat:$("f_cat").value,urgent:urgent,date:$("f_date").value,by:by,email:email,note:"",pic:pic,receipt:"",
-      stock:stock,utype:utype,monthly:monthly,pqty:pqty,pmon:pmon,purpose:purpose,need:use,brand:FV("f_brand"),specs:FV("f_specs"),
+      stock:isNaN(stock)?null:stock,utype:utype,monthly:monthly,pqty:pqty,pmon:pmon,purpose:purpose,need:use,brand:FV("f_brand"),specs:FV("f_specs"),
       urgWhy:urgent?FV("f_urgwhy"):"",opts:opts,rec:+rr.value,recWhy:FV("f_recwhy"),single:single,singleWhy:single?FV("f_singlewhy"):""};
   }else{
     const price=parseFloat($("f_price").value),link=FV("f_link");
@@ -902,7 +938,9 @@ const APPG=["Press Needs review (oldest first).","Open the request. Approve, Rej
 const LET="ABC";
 function daysUntil(s){if(!s)return null;const a=new Date(s+"T00:00:00"),b=new Date();b.setHours(0,0,0,0);return Math.round((a-b)/864e5)}
 function urgentDays(){let n=NaN;try{n=parseInt((JSON.parse(localStorage.getItem("pch_conf")||"{}")).urgentDays)}catch(e){}return n>=0?n:SEED.urgentDays}
-function usageText(r){return r.utype==="once"?"One-time need":r.utype==="periodic"?r.pqty+" every "+r.pmon+" month(s)":(r.monthly!=null?r.monthly+" per month":"")}
+function lowLimit(){let n=NaN;try{n=parseFloat((JSON.parse(localStorage.getItem("pch_conf")||"{}")).lowLimit)}catch(e){}return n>=0?n:SEED.lowLimit}
+const isLow=total=>total!=null&&total<lowLimit();
+function usageText(r){return r.utype==="once"?"One-time need":r.utype==="periodic"?(r.pqty?r.pqty+" every "+r.pmon+" month(s)":""):(r.monthly!=null?r.monthly+" per month":"")}
 function chosenOpt(r){const L=r.opts||[];return L.find(o=>o.i===r.rec)||L[0]}
 function needFlags(r){
   const f=[];if(r.type!=="Procurement"||r.stock==null)return f;
@@ -912,6 +950,7 @@ function needFlags(r){
     if(s>=q)f.push(["warn","Existing stock ("+s+") already covers the quantity ordered ("+q+")."]);
     return f;
   }
+  if(r.monthly==null)return f;
   const m=Number(r.monthly)||0;
   if(m<=0){f.push(["warn","No usage recorded. Check why this is needed."]);return f}
   const now=s/m,after=(s+q)/m;
@@ -920,11 +959,11 @@ function needFlags(r){
   return f;
 }
 function factsBox(r){
-  const b=el("div","facts"),add=(k,v,wide)=>{if(v===""||v==null)return;const d=el("div",wide?"w":"");d.appendChild(el("small",null,k));d.appendChild(el("span",null,String(v)));b.appendChild(d)};
-  add("Existing stock",r.stock);add("Usage",usageText(r));add("Order qty",r.qty);add("Date of usage",r.need);add("Preferred brand",r.brand);
+  const b=el("div","facts"),add=(k,v,wide)=>{if(v===""||v==null)return;const d=el("div",wide?"w":"");d.appendChild(el("small",null,k));d.appendChild(keep(el("span",null,String(v))));b.appendChild(d)};
+  add("Existing stock",r.stock);add("Usage",tr(usageText(r)));add("Order qty",r.qty);add("Date of usage",r.need);add("Preferred brand",r.brand);
   add("Purpose",r.purpose,1);if(r.urgent)add("Why urgent",r.urgWhy,1);add("Why this option",r.recWhy,1);add("Other specs",r.specs,1);
   if(r.prevReason&&r.state==="Pending")add("Resubmitted. Rejected before because",r.prevReason,1);
-  if(r.single)add("Only one supplier",r.singleWhy||"Yes",1);
+  if(r.single)add("Only one supplier",r.singleWhy||tr("Yes"),1);
   needFlags(r).forEach(f=>{const d=el("div","flag "+f[0]);d.appendChild(ic(f[0]==="ok"?"circlecheck":f[0]==="info"?"note":"alert"));d.appendChild(document.createTextNode(f[1]));b.appendChild(d)});
   return b;
 }
@@ -959,14 +998,14 @@ function compareTable(r){
   t.appendChild(hr);
   const row=(label,fn,cls)=>{const tr=document.createElement("tr");tr.appendChild(el("th","rl",label));
     L.forEach(o=>{const td=document.createElement("td"),v=fn(o);if(v!=null&&typeof v==="object")td.appendChild(v);else td.textContent=v==null?"":String(v);const c=cls?cls(o):"";if(c)td.className=c;tr.appendChild(td)});t.appendChild(tr)};
-  row("Where",o=>ib("span","wh",o.type==="store"?"store":"globe",o.where));
+  row("Where",o=>keep(ib("span","wh",o.type==="store"?"store":"globe",o.where)));
   row("Price × qty",o=>fmt(o.price)+" × "+(r.qty||1));
   row("Delivery / travel",o=>fmt(o.ship||0));
   const top=Math.max.apply(null,L.map(o=>o.total))||1;
   row("Total",o=>{const w=el("div");w.appendChild(el("div",null,fmt(o.total)));const bar=el("div","cbar");bar.style.width=Math.max(4,o.total/top*100)+"%";w.appendChild(bar);return w},o=>"tot"+(o.i===P.cheapest.i?" best":""));
   row("Arrives in",o=>Number(o.days)===0?"Same day":o.days+" day(s)",o=>o.i===P.fastest.i?"fast":"");
   if(r.need)row("In time for "+r.need+"?",o=>o.inTime?"Yes":"No, too late",o=>o.inTime?"":"late");
-  row("Notes",o=>o.note||"-");
+  row("Notes",o=>keep(el("span",null,o.note||"-")));
   row("Link",o=>{const u=safeUrl(o.link);if(!u)return"-";const a=ib("a","lk","external","Open");a.href=u;a.target="_blank";a.rel="noopener noreferrer";return a});
   tw.appendChild(t);wrap.appendChild(tw);
   const sm=el("div","osum"),add=(k,txt,i0)=>{const d=el("div","flag "+k);d.appendChild(ic(i0));d.appendChild(document.createTextNode(txt));sm.appendChild(d)};
@@ -985,12 +1024,12 @@ let setupFirst=false;
 function openSettings(first){
   setupFirst=!!first;const A=loadAppr(),m=mailCfg();
   [0,1].forEach(i=>{const a=A[i]||{};$("a"+i+"_name").value=a.name||"";$("a"+i+"_email").value=a.email||"";$("a"+i+"_pin").value=a.pin||""});
-  $("m_urgent").value=urgentDays();$("m_service").value=m.service||"";$("m_template").value=m.template||"";$("m_key").value=m.key||"";$("m_site").value=m.siteUrl||"";
+  $("m_urgent").value=urgentDays();$("m_limit").value=lowLimit();$("m_service").value=m.service||"";$("m_template").value=m.template||"";$("m_key").value=m.key||"";$("m_site").value=m.siteUrl||"";
   $("sdt").textContent=first?"Set up the two approvers":"Settings";$("serr").textContent="";$("sdlg").showModal();
 }
 function readSettings(){
   const A=[0,1].map(i=>({name:FV("a"+i+"_name"),email:FV("a"+i+"_email"),pin:$("a"+i+"_pin").value.trim()}));
-  return{A:A,M:{service:FV("m_service"),template:FV("m_template"),key:FV("m_key"),siteUrl:FV("m_site")},U:parseInt($("m_urgent").value)};
+  return{A:A,M:{service:FV("m_service"),template:FV("m_template"),key:FV("m_key"),siteUrl:FV("m_site")},U:parseInt($("m_urgent").value),L:parseFloat($("m_limit").value)};
 }
 $("ssave").onclick=()=>{
   const x=readSettings(),A=x.A,e=m=>{$("serr").textContent=m};
@@ -998,7 +1037,7 @@ $("ssave").onclick=()=>{
   if(A[0].name.toLowerCase()===A[1].name.toLowerCase())return e("The two approvers must be different people.");
   if(A.some(a=>a.pin.length<4))return e("Each PIN needs at least 4 characters.");
   if(A.some(a=>a.email&&!/^\S+@\S+\.\S+$/.test(a.email)))return e("Check the email addresses.");
-  try{localStorage.setItem("pch_appr",JSON.stringify(A));localStorage.setItem("pch_mail",JSON.stringify(x.M));if(x.U>=0)localStorage.setItem("pch_conf",JSON.stringify({urgentDays:x.U}))}catch(err){return e("Could not save in this browser.")}
+  try{localStorage.setItem("pch_appr",JSON.stringify(A));localStorage.setItem("pch_mail",JSON.stringify(x.M));localStorage.setItem("pch_conf",JSON.stringify({urgentDays:x.U>=0?x.U:urgentDays(),lowLimit:x.L>=0?x.L:lowLimit()}))}catch(err){return e("Could not save in this browser.")}
   if(approver){const a=approvers()[approver.i];if(a)approver=Object.assign({i:approver.i},a)}
   $("sdlg").close();setRole();render();toast("Settings saved");
   if(setupFirst)openLogin();
@@ -1013,7 +1052,7 @@ $("scancel").onclick=()=>$("sdlg").close();
 $("settings").onclick=()=>openSettings(false);
 function openLogin(){
   const s=$("l_who");s.textContent="";
-  approvers().forEach((a,i)=>{const o=el("option",null,a.name);o.value=i;s.appendChild(o)});
+  approvers().forEach((a,i)=>{const o=keep(el("option",null,a.name));o.value=i;s.appendChild(o)});
   $("l_pin").value="";$("lerr").textContent="";$("ldlg").showModal();$("l_pin").focus();
 }
 $("lgo").onclick=()=>{
@@ -1029,9 +1068,9 @@ function logout(){approver=null;isChecker=false;try{sessionStorage.removeItem("p
 let apId=null;
 function openApprove(r){
   apId=r.id;const sm=$("v_sum");sm.textContent="";
-  sm.appendChild(el("div","t",r.item));
+  sm.appendChild(keep(el("div","t",r.item)));
   sm.appendChild(el("div","m",fmt(r.total)+" ("+r.qty+" × "+fmt(r.price)+") · requested by "+r.by));
-  if(r.type==="Procurement"&&r.stock!=null)sm.appendChild(factsBox(r));
+  if(r.type==="Procurement"&&r.purpose)sm.appendChild(factsBox(r));
   if(r.opts&&r.opts.length)sm.appendChild(compareTable(r));
   const w=overMsg(r);if(w){const d=el("div","flag warn");d.appendChild(ic("alert"));d.appendChild(document.createTextNode(w));sm.appendChild(d)}
   $("v_msg").value="";$("vdlg").showModal();
@@ -1099,7 +1138,7 @@ const GP=[
  {k:"The form",t:"Fill in the form",s:"Fields marked * are needed.",
   w:()=>'<div class="wf">'+FLD("Product name *","A4 paper",1)+'<div class="w-r">'+FLD("Stock now *","2",2)+FLD("How used *","Every month")+'</div>'+FLD("Purpose *","Printing for the admin team",3)+'<div class="w-r">'+FLD("Order qty *","4")+FLD("Date of usage *","20 Dec",4)+'</div></div>',
   l:["What you need.","What you have now, and how much you use.","What it is for, and which team.","The day you need it."]},
- {k:"3 options",t:"Give 3 options",s:"From different shops or platforms.",
+ {k:"3 options",t:"Compare shops",s:"Under RM "+lowLimit()+": 1 shop is enough. Otherwise give 3.",
   w:()=>'<div class="wf">'+OPTW(1,"A","Mr DIY (local store)","RM 62 + RM 3 delivery · same day",1,2)+OPTW(0,"B","Shopee","RM 58 + RM 6 delivery · 4 days")+OPTW(0,"C","Pinduoduo","RM 44 + RM 4.50 delivery · 30 days")+FLD("Why this option? *","Cheapest that arrives in time",3)+'</div>',
   l:["Tick the one you recommend.","For each: shop, price, delivery cost, days to arrive. Paste the link if online.","One line why. Only one supplier? Tick that box and explain."]},
  {k:"Urgent?",t:"Urgent or not",s:"The date of usage decides. You do not choose.",
@@ -1197,6 +1236,461 @@ document.addEventListener("keydown",e=>{
   if(e.key==="/"){e.preventDefault();$("q").focus()}
   else if(e.key==="n"||e.key==="N"){e.preventDefault();openForm(null)}
 });
+
+/* ===== language: English / Bahasa Melayu ===== */
+const MS=new Map(`Procurement & Claims Hub|Hab Pembelian & Tuntutan
+Every request in one place: item, price, photo and a link to check.|Semua permohonan di satu tempat: barang, harga, gambar dan pautan.
+You can add requests and comments. Only the two approvers can approve (use Approver login).|Anda boleh buat permohonan dan komen. Hanya dua pelulus boleh meluluskan (guna Log masuk pelulus).
+Approver login|Log masuk pelulus
+Log out|Log keluar
+Settings|Tetapan
+Updates|Makluman
+Auto|Auto
+Light|Cerah
+Dark|Gelap
+Switch theme|Tukar tema
+How to use this site|Cara guna laman ini
+Procurement|Pembelian
+Claims|Tuntutan
+Overview|Ringkasan
+Total|Jumlah
+Pending|Menunggu
+Approved|Diluluskan
+Approved (awaiting)|Lulus (belum selesai)
+Approved · awaiting purchase|Lulus · belum dibeli
+Approved · awaiting reimbursement|Lulus · belum dibayar
+Purchased|Sudah dibeli
+Reimbursed|Sudah dibayar balik
+Purchased / Reimbursed|Dibeli / Dibayar balik
+Rejected|Ditolak
+Search item, name, note…|Cari barang, nama, nota…
+All status|Semua status
+All categories|Semua kategori
+Sort|Susun
+Urgent / newest|Segera / terbaru
+Oldest first|Paling lama dahulu
+Highest price|Harga tertinggi
+Lowest price|Harga terendah
+Add procurement|Tambah pembelian
+Add claim|Tambah tuntutan
++ Add entry|+ Tambah
+Office|Pejabat
+Travel|Perjalanan
+IT|IT
+Food|Makanan
+Maintenance|Penyelenggaraan
+Other|Lain-lain
+Nothing here yet. Click the Add button to start.|Belum ada apa-apa. Tekan butang Tambah untuk mula.
+No matches.|Tiada padanan.
+Nothing waiting for review|Tiada yang menunggu semakan
+Urgent|Segera
+Possible duplicate|Mungkin berulang
+Open link|Buka pautan
+Receipt|Resit
+Approve|Lulus
+Reject|Tolak
+Edit|Ubah
+Delete|Padam
+Resubmit|Hantar semula
+Reorder|Pesan semula
+Compare options|Banding pilihan
+Completed and locked|Selesai dan dikunci
+Waiting for the requester to resubmit|Menunggu pemohon hantar semula
+Mark purchased|Tanda sudah dibeli
+Mark reimbursed|Tanda sudah dibayar
+Reason for rejection|Sebab ditolak
+Reason for rejection *|Sebab ditolak *
+Select all pending|Pilih semua yang menunggu
+Clear|Kosongkan
+Send|Hantar
+Reply…|Balas…
+Ask a question, e.g. any cheaper option?|Tanya soalan, cth. ada yang lebih murah?
+Requester|Pemohon
+Existing stock|Stok sedia ada
+Usage|Penggunaan
+Order qty|Kuantiti pesanan
+Date of usage|Tarikh diperlukan
+Preferred brand|Jenama pilihan
+Purpose|Tujuan
+Why urgent|Sebab segera
+Why this option|Sebab pilih ini
+Other specs|Spesifikasi lain
+Only one supplier|Hanya satu pembekal
+Resubmitted. Rejected before because|Dihantar semula. Dulu ditolak kerana
+Yes|Ya
+No, too late|Tidak, terlambat
+One-time need|Sekali sahaja
+One-time need: not a regular item. Check the purpose.|Keperluan sekali sahaja, bukan barang biasa. Semak tujuan.
+No usage recorded. Check why this is needed.|Tiada penggunaan direkod. Semak kenapa diperlukan.
+Option A|Pilihan A
+Option B|Pilihan B
+Option C|Pilihan C
+Where|Kedai
+Price × qty|Harga × kuantiti
+Delivery / travel|Penghantaran / perjalanan
+Arrives in|Sampai dalam
+Notes|Nota
+Link|Pautan
+Open|Buka
+Same day|Hari sama
+same day|hari sama
+Requester's pick|Pilihan pemohon
+Best|Terbaik
+2nd|Ke-2
+3rd|Ke-3
+Cheapest|Termurah
+Fastest|Terpantas
+No option arrives before the date of usage.|Tiada pilihan sampai sebelum tarikh diperlukan.
+New procurement request|Permohonan pembelian baru
+New claim|Tuntutan baru
+Edit procurement request|Ubah permohonan pembelian
+Edit claim|Ubah tuntutan
+Resubmit procurement request|Hantar semula permohonan pembelian
+Resubmit claim|Hantar semula tuntutan
+Fields with * are needed. Small orders need only 1 shop. Order early.|Ruang bertanda * wajib diisi. Pesanan kecil hanya perlu 1 kedai. Pesan awal.
+1. What do you need?|1. Apa yang anda perlukan?
+2. Where to buy?|2. Beli di mana?
+3. About you|3. Maklumat anda
+Product Name *|Nama barang *
+Item *|Barang *
+Order Quantity *|Kuantiti pesanan *
+Quantity *|Kuantiti *
+How many do you have now? *|Berapa yang ada sekarang? *
+How many do you have now? (optional)|Berapa yang ada sekarang? (tidak wajib)
+How many are used per month? *|Berapa digunakan sebulan? *
+How many are used per month? (optional)|Berapa digunakan sebulan? (tidak wajib)
+Quantity used each time *|Kuantiti setiap kali guna *
+Quantity used each time (optional)|Kuantiti setiap kali guna (tidak wajib)
+Used every how many months? *|Diguna setiap berapa bulan? *
+Used every how many months? (optional)|Diguna setiap berapa bulan? (tidak wajib)
+How is it used? *|Bagaimana ia digunakan? *
+Every month|Setiap bulan
+Every few months|Setiap beberapa bulan
+What is it for? *|Untuk apa? *
+What is it for, and which team will use it?|Untuk apa, dan pasukan mana yang guna?
+Unit price (RM) *|Harga seunit (RM) *
+Date of Usage *|Tarikh diperlukan *
+Why is it urgent? *|Kenapa segera? *
+One short reason, so the approver can decide quickly|Satu sebab ringkas supaya pelulus cepat buat keputusan
+Date of expense|Tarikh perbelanjaan
+More details (optional): preferred brand, other specs|Butiran lanjut (tidak wajib): jenama, spesifikasi
+Preferred Brand|Jenama pilihan
+Other Required Specs|Spesifikasi lain
+Size, colour, model, certificate…|Saiz, warna, model, sijil…
+Tick if you recommend it|Tanda jika anda syorkan
+Platform or store *|Platform atau kedai *
+Online|Dalam talian
+Local store|Kedai setempat
+Unit price RM *|Harga seunit RM *
+Delivery RM|Penghantaran RM
+Days to arrive *|Hari untuk sampai *
+Link (optional for stores)|Pautan (tidak wajib untuk kedai)
+Note: quality / stock|Nota: kualiti / stok
++ Add another shop|+ Tambah kedai lain
+Only one supplier is available for this item|Hanya ada satu pembekal untuk barang ini
+Why only one supplier?|Kenapa hanya satu pembekal?
+Why this option? *|Kenapa pilih ini? *
+One line, e.g. cheapest that arrives in time|Satu ayat, cth. paling murah yang sempat sampai
+Please compare 3 shops or platforms.|Sila bandingkan 3 kedai atau platform.
+Fill in at least two options to see the comparison table.|Isi sekurang-kurangnya dua pilihan untuk lihat jadual perbandingan.
+Requested By *|Dimohon oleh *
+Your email (for updates)|E-mel anda (untuk makluman)
+Note (optional)|Nota (tidak wajib)
+Category|Kategori
+Link (optional)|Pautan (tidak wajib)
+Picture (optional)|Gambar (tidak wajib)
+Receipt photo (optional)|Gambar resit (tidak wajib)
+Cancel|Batal
+Save|Simpan
+Close|Tutup
+Back|Kembali
+Next|Seterusnya
+Reject entry|Tolak permohonan
+e.g. Price too high, please get a cheaper quote|cth. Harga tinggi, cari yang lebih murah
+Please write a reason.|Sila tulis sebab.
+Approve this request?|Luluskan permohonan ini?
+Message to the requester (optional)|Mesej kepada pemohon (tidak wajib)
+Only the two approvers can approve or reject.|Hanya dua pelulus boleh lulus atau tolak.
+Approver|Pelulus
+PIN|PIN
+Log in|Log masuk
+Wrong PIN.|PIN salah.
+No updates yet.|Belum ada makluman.
+Product name, quantity and Requested by are required.|Nama barang, kuantiti dan nama pemohon wajib diisi.
+Item, quantity and Requested by are required.|Barang, kuantiti dan nama pemohon wajib diisi.
+Enter a valid email address or leave it empty.|Masukkan e-mel yang sah atau biarkan kosong.
+Existing stock quantity is required (type 0 if you have none).|Stok sedia ada wajib diisi (taip 0 jika tiada).
+Stock cannot be less than 0.|Stok tidak boleh kurang daripada 0.
+Monthly consume quantity is required.|Penggunaan sebulan wajib diisi.
+Enter the quantity used each time and how many months between uses.|Isi kuantiti setiap kali guna dan jarak bulan.
+Purpose is required.|Tujuan wajib diisi.
+Date of usage is required.|Tarikh diperlukan wajib diisi.
+Date of usage is in the past. Pick today or a later date.|Tarikh sudah lepas. Pilih hari ini atau selepasnya.
+This request is urgent. Please write a short reason.|Permohonan ini segera. Sila tulis sebab ringkas.
+Add at least one shop with its price and days to arrive.|Tambah sekurang-kurangnya satu kedai dengan harga dan hari sampai.
+Please give at least 3 options from different shops or platforms. If only one supplier exists, tick the box and explain.|Sila beri sekurang-kurangnya 3 pilihan daripada kedai berbeza. Jika hanya ada satu pembekal, tandakan kotak dan jelaskan.
+Please explain why there is only one supplier.|Sila jelaskan kenapa hanya satu pembekal.
+Tick the option you recommend.|Tandakan pilihan yang anda syorkan.
+Please say in one line why you chose that option.|Nyatakan dalam satu ayat kenapa pilih itu.
+A valid unit price is required.|Harga seunit yang sah wajib diisi.
+Link must start with https://|Pautan mesti bermula dengan https://
+Images are too big. Remove one and try again.|Gambar terlalu besar. Buang satu dan cuba lagi.
+Could not read that image.|Gambar itu tidak dapat dibaca.
+Delete this entry? This cannot be undone.|Padam permohonan ini? Tidak boleh dikembalikan.
+Please re-check the prices and delivery time of each option.|Sila semak semula harga dan masa penghantaran setiap pilihan.
+Saved. Waiting for approval.|Disimpan. Menunggu kelulusan.
+Resubmitted. Waiting for approval.|Dihantar semula. Menunggu kelulusan.
+Saved|Disimpan
+Deleted|Dipadam
+All data cleared|Semua data dikosongkan
+Settings saved|Tetapan disimpan
+Rejected entries must be resubmitted by the requester first.|Yang ditolak mesti dihantar semula oleh pemohon dahulu.
+Press Needs review (oldest first).|Tekan Perlu disemak (paling lama dahulu).
+Open the request. Approve, Reject with a reason, or ask in the comments.|Buka permohonan. Lulus, Tolak dengan sebab, atau tanya di ruang komen.
+After buying or paying, press Mark purchased / reimbursed.|Selepas beli atau bayar, tekan Tanda sudah dibeli / dibayar.
+Set budgets|Tetapkan bajet
+Backup|Sandaran
+Restore|Pulihkan
+Clear all data|Kosongkan semua data
+Export approved (CSV)|Eksport yang lulus (CSV)
+Print|Cetak
+All months|Semua bulan
+Budget used this month|Bajet digunakan bulan ini
+Spending by month|Belanja mengikut bulan
+By category|Mengikut kategori
+By person|Mengikut orang
+Charts count approved spending only (including purchased/reimbursed).|Carta hanya mengira belanja yang diluluskan (termasuk yang selesai).
+Data is saved in this browser only. Use Backup and Restore to move data to another computer or share it.|Data disimpan dalam pelayar ini sahaja. Guna Sandaran dan Pulihkan untuk pindah atau kongsi data.
+No approved spending yet.|Belum ada belanja diluluskan.
+Pick a month to see budget usage.|Pilih bulan untuk lihat penggunaan bajet.
+No budgets set yet.|Bajet belum ditetapkan.
+No budgets set. Click “Set budgets”.|Bajet belum ditetapkan. Tekan “Tetapkan bajet”.
+Monthly budget per category (RM)|Bajet bulanan setiap kategori (RM)
+Leave empty for no limit.|Biarkan kosong jika tiada had.
+Save budgets|Simpan bajet
+Set up the two approvers|Sediakan dua pelulus
+Exactly two people can approve. Each needs a name and a PIN. Emails are used for notifications.|Tepat dua orang boleh meluluskan. Setiap seorang perlu nama dan PIN. E-mel digunakan untuk makluman.
+Approver 1|Pelulus 1
+Approver 2|Pelulus 2
+Name|Nama
+Email|E-mel
+PIN (at least 4 characters)|PIN (sekurang-kurangnya 4 aksara)
+Urgent limit|Had segera
+One shop is enough below (RM)|Satu kedai cukup jika di bawah (RM)
+Default 50. Type 0 to always need 3|Asal 50. Taip 0 untuk sentiasa perlu 3
+Urgent if needed within … days (default 21)|Segera jika diperlukan dalam … hari (asal 21)
+Email notifications (EmailJS)|Makluman e-mel (EmailJS)
+Create a free account at emailjs.com, add an email service and a template that uses {{to_email}}, {{subject}} and {{message}}. Then paste the IDs here. Leave empty to use only the bell.|Buat akaun percuma di emailjs.com, tambah servis e-mel dan templat yang guna {{to_email}}, {{subject}} dan {{message}}. Kemudian tampal ID di sini. Biarkan kosong untuk guna loceng sahaja.
+Service ID|ID servis
+Template ID|ID templat
+Public key|Kunci awam
+Website address people should open (optional)|Alamat laman web (tidak wajib)
+Send test email|Hantar e-mel ujian
+Both approvers need a name.|Kedua-dua pelulus perlu nama.
+The two approvers must be different people.|Dua pelulus mesti orang berbeza.
+Each PIN needs at least 4 characters.|Setiap PIN perlu sekurang-kurangnya 4 aksara.
+Check the email addresses.|Semak alamat e-mel.
+Shortcuts:|Pintasan:
+search ·|cari ·
+new entry|tambah baru
+Order qty *|Kuantiti pesanan *
+Printing for the admin team|Cetakan untuk pasukan admin
+Start|Mula
+Welcome|Selamat datang
+Everything starts from this screen.|Semuanya bermula di skrin ini.
+Help: opens this guide.|Bantuan: buka panduan ini.
+Approver login: for the two approvers only.|Log masuk pelulus: untuk dua pelulus sahaja.
+Updates: decisions and questions.|Makluman: keputusan dan soalan.
+Light or dark screen.|Skrin cerah atau gelap.
+Tabs: Procurement = to buy. Claims = already paid. Overview = totals.|Tab: Pembelian = nak beli. Tuntutan = sudah bayar. Ringkasan = jumlah.
+Search…|Cari…
++ Add procurement|+ Tambah pembelian
+New request|Permohonan baru
+Add a request|Buat permohonan
+Three steps to start.|Tiga langkah untuk mula.
+Open the Procurement tab.|Buka tab Pembelian.
+Press Add procurement.|Tekan Tambah pembelian.
+Your request appears here with its status.|Permohonan anda muncul di sini bersama statusnya.
+The form|Borang
+Fill in the form|Isi borang
+Fields marked * are needed.|Ruang bertanda * wajib diisi.
+Product name *|Nama barang *
+Stock now *|Stok sekarang *
+How used *|Cara guna *
+Purpose *|Tujuan *
+Date of usage *|Tarikh diperlukan *
+What you need.|Barang yang diperlukan.
+What you have now, and how much you use.|Berapa yang ada, dan berapa digunakan.
+What it is for, and which team.|Untuk apa, dan pasukan mana.
+The day you need it.|Hari anda perlukannya.
+3 options|3 pilihan
+Compare shops|Banding kedai
+Why this option?|Kenapa pilih ini?
+Cheapest that arrives in time|Paling murah yang sempat sampai
+Tick the one you recommend.|Tandakan yang anda syorkan.
+For each: shop, price, delivery cost, days to arrive. Paste the link if online.|Setiap satu: kedai, harga, kos hantar, hari sampai. Tampal pautan jika dalam talian.
+One line why. Only one supplier? Tick that box and explain.|Satu ayat sebabnya. Hanya satu pembekal? Tandakan kotak dan jelaskan.
+Urgent?|Segera?
+Urgent or not|Segera atau tidak
+The date of usage decides. You do not choose.|Tarikh diperlukan yang tentukan. Anda tidak perlu pilih.
+URGENT|SEGERA
+NOT URGENT|TIDAK SEGERA
+Today|Hari ini
+Later|Kemudian
+Needed later: not urgent.|Diperlukan kemudian: tidak segera.
+Best option|Pilihan terbaik
+See the best option|Lihat pilihan terbaik
+The table ranks your options for you.|Jadual menyusun pilihan anda.
+Arrives|Sampai
+In time?|Sempat?
+No|Tidak
+Best: the cheapest that arrives in time.|Terbaik: paling murah yang sempat sampai.
+Green: cheapest price.|Hijau: harga termurah.
+Blue: fastest.|Biru: terpantas.
+Red: arrives too late.|Merah: sampai terlambat.
+Track|Status
+Follow your request|Ikuti permohonan anda
+The coloured label shows where it is.|Label berwarna menunjukkan kedudukannya.
+Waiting for an approver.|Menunggu pelulus.
+Waiting to be bought.|Menunggu dibeli.
+Done and locked.|Selesai dan dikunci.
+If it is rejected|Jika ditolak
+Fix it and send it again.|Betulkan dan hantar semula.
+Reason: price too high|Sebab: harga terlalu tinggi
+Read the reason.|Baca sebabnya.
+Press Resubmit. Your old answers are filled in. Change only what is needed, then Save.|Tekan Hantar semula. Jawapan lama sudah terisi. Ubah yang perlu sahaja, kemudian Simpan.
+Claim money back|Tuntut balik wang
+For money you already paid for the company.|Untuk wang yang anda sudah bayar bagi pihak syarikat.
+Receipt photo|Gambar resit
+Open Claims, press Add claim.|Buka Tuntutan, tekan Tambah tuntutan.
+Attach the receipt photo. After payment it shows Reimbursed.|Lampirkan gambar resit. Selepas dibayar, statusnya Sudah dibayar balik.
+Buttons|Butang
+Tap a button name to see what it does.|Tekan nama butang untuk lihat fungsinya.
+All buttons|Semua butang
+Outlined buttons are for approvers only.|Butang bergaris untuk pelulus sahaja.
+Add|Tambah
+Comment|Komen
+Needs review|Perlu disemak
+Backup / Restore|Sandaran / Pulihkan
+Export|Eksport
+Starts a new request or claim.|Mula permohonan atau tuntutan baru.
+Shows all options side by side with the best one marked.|Papar semua pilihan bersebelahan, yang terbaik ditanda.
+Opens the chat about a request. The number is how many messages.|Buka perbualan tentang permohonan. Nombor ialah bilangan mesej.
+Changes your request while it is still Pending.|Ubah permohonan semasa masih Menunggu.
+Removes your request while it is still Pending. Approvers can delete any entry.|Padam permohonan semasa masih Menunggu. Pelulus boleh padam apa-apa.
+Opens a rejected request with your old answers. Change what is needed and Save.|Buka permohonan ditolak dengan jawapan lama. Ubah dan Simpan.
+Copies an earlier request as a new one.|Salin permohonan lama sebagai yang baru.
+Opens the product page in a new tab.|Buka halaman barang di tab baru.
+Shows the receipt photo of a claim.|Papar gambar resit tuntutan.
+Shows answers, questions and decisions.|Papar jawapan, soalan dan keputusan.
+Shows only pending requests, oldest first.|Papar yang menunggu sahaja, paling lama dahulu.
+Approves with an optional message.|Luluskan, mesej tidak wajib.
+Rejects. A reason is required and the requester must resubmit.|Tolak. Sebab wajib dan pemohon mesti hantar semula.
+Finishes the request. It is then locked.|Selesaikan permohonan. Selepas itu dikunci.
+Saves all data to a file, or loads it back.|Simpan semua data ke fail, atau muat semula.
+Downloads approved items as a CSV for finance.|Muat turun yang lulus sebagai CSV untuk kewangan.
+Next to the search bar.|Di sebelah ruang carian.
+On the request card.|Pada kad permohonan.
+On a Rejected card.|Pada kad Ditolak.
+On approved or purchased cards.|Pada kad yang lulus atau sudah dibeli.
+On the claim card.|Pada kad tuntutan.
+Top of the page.|Di bahagian atas.
+On a Pending card.|Pada kad Menunggu.
+On a Pending or Approved card.|Pada kad Menunggu atau Diluluskan.
+On an Approved card.|Pada kad Diluluskan.
+Overview tab.|Tab Ringkasan.
+Review|Semakan
+Approver: review|Pelulus: semak
+Oldest requests come first.|Yang paling lama dahulu.
+Shows only waiting requests.|Papar yang menunggu sahaja.
+See all options side by side.|Lihat semua pilihan bersebelahan.
+Approve, or Reject with a reason.|Lulus, atau Tolak dengan sebab.
+Finish|Selesai
+Approver: after buying|Pelulus: selepas beli
+Mark it and it is locked.|Tandakan dan ia dikunci.
+Purchased · locked|Sudah dibeli · dikunci
+Press after the item is bought or paid.|Tekan selepas barang dibeli atau dibayar.
+It can no longer be rejected or changed.|Tidak boleh ditolak atau diubah lagi.`.split("\n").map(l=>l.split("|")));
+const w_=s=>MS.get(s)||s;
+const days_=s=>s.replace(/(\d+) day\(s\)/g,"$1 hari").replace(/same day/g,"hari sama");
+/* Sentences with numbers or names inside. Typed text is carried over unchanged. */
+const PAT=[
+ [/^(\d+) to review$/,"$1 perlu disemak"],[/^Needs review \((\d+)\)$/,"Perlu disemak ($1)"],
+ [/^Approve selected \((\d+)\)$/,"Lulus yang dipilih ($1)"],[/^Approve (\d+) entries\?$/,"Luluskan $1 permohonan?"],
+ [/^Approver desk · (.*): review, approve or reject requests\.$/,"Meja pelulus · $1: semak, lulus atau tolak permohonan."],
+ [/^Approver desk: (\d+) requests? waiting for you$/,"Meja pelulus: $1 permohonan menunggu anda"],
+ [/^Approver( · .*? · | · )(.*)$/,(m,a,b)=>"Pelulus"+a+b],[/^Requester · (.*)$/,"Pemohon · $1"],
+ [/^Recommended: (.*) · (RM [\d,.]+) · (.*)$/,(m,a,b,c)=>"Disyorkan: "+a+" · "+b+" · "+days_(c)],
+ [/^(Approved|Rejected|Purchased|Reimbursed) by (.*)$/,(m,a,b)=>w_(a)+" oleh "+b],
+ [/^(.*) \+ (RM [\d,.]+) delivery$/,"$1 + $2 penghantaran"],
+ [/^(\S+) per month$/,"$1 sebulan"],[/^(\S+) every (\S+) month\(s\)$/,"$1 setiap $2 bulan"],
+ [/^(\d+) day\(s\)$/,"$1 hari"],
+ [/^Stock now covers (\S+) month\(s\) of use\.(.*)$/,(m,a,b)=>"Stok sekarang cukup untuk "+a+" bulan."+(b?" Perlu pesan sekarang?":"")],
+ [/^After this order: (\S+) month\(s\) of stock\.(.*)$/,(m,a,b)=>"Selepas pesanan ini: stok "+a+" bulan."+(b?" Pesanan yang besar.":"")],
+ [/^Existing stock \((.*)\) already covers the quantity ordered \((.*)\)\.$/,"Stok sedia ada ($1) sudah cukup untuk kuantiti dipesan ($2)."],
+ [/^Option ([ABC])$/,"Pilihan $1"],[/^Option ([ABC]) · (.*)$/,(m,a,b)=>"Pilihan "+a+" · "+b.replace("(local store)","(kedai setempat)")],
+ [/^Best: Option ([ABC]) (.*)$/,(m,a,b)=>"Terbaik: Pilihan "+a+" "+days_(b).replace("Cheapest that arrives in time","Paling murah yang sempat sampai")],
+ [/^2nd: Option ([ABC]) (.*)$/,(m,a,b)=>"Ke-2: Pilihan "+a+" "+days_(b).replace(" cheaper"," lebih murah").replace(" more,"," lebih mahal,").replace("too late","terlambat")],
+ [/^The requester chose Option ([ABC]) (.*?) instead\.(?: Reason: (.*))?$/,(m,a,b,c)=>"Pemohon pilih Pilihan "+a+" "+b+"."+(c?" Sebab: "+c:"")],
+ [/^In time for (.*)\?$/,"Sempat sebelum $1?"],
+ [/^Needed in (-?\d+) day\(s\): URGENT \(limit (\d+) days\)\. Please give a short reason\.$/,"Diperlukan dalam $1 hari: SEGERA (had $2 hari). Sila beri sebab ringkas."],
+ [/^Needed in (\d+) day\(s\): not urgent\..*$/,"Diperlukan dalam $1 hari: tidak segera. Rancang awal dan pilih yang termurah."],
+ [/^Total for your pick: (.*?)( \+ (RM [\d,.]+) delivery\))?$/,(m,a,b,c)=>"Jumlah pilihan anda: "+a+(b?" + "+c+" penghantaran)":"")],
+ [/^Total: (.*)$/,"Jumlah: $1"],
+ [/^Under (RM [\d,.]+): 1 shop is enough\. Stock questions are optional\.$/,"Bawah $1: 1 kedai sudah cukup. Soalan stok tidak wajib."],
+ [/^Type the price\. Under (RM [\d,.]+) needs only 1 shop\.$/,"Taip harga. Bawah $1 hanya perlu 1 kedai."],
+ [/^Under RM (\S+): 1 shop is enough\. Otherwise give 3\.$/,"Bawah RM $1: 1 kedai cukup. Jika tidak, beri 3."],
+ [/^Needed within (\d+) days: urgent\. Write a short reason\.$/,"Diperlukan dalam $1 hari: segera. Tulis sebab ringkas."],
+ [/^(\d+) days$/,"$1 hari"],[/^RM (\S+) \+ RM (\S+) delivery · (.*)$/,(m,a,b,c)=>"RM "+a+" + RM "+b+" hantar · "+c.replace("same day","hari sama").replace("days","hari")],
+ [/^Where: (.*)$/,(m,a)=>"Di mana: "+w_(a)],
+ [/^Rejected: (.*)\. Change what is needed, then press Save to resubmit\.$/,"Ditolak: $1. Ubah yang perlu, kemudian tekan Simpan untuk hantar semula."],
+ [/^Reorder: (.*)$/,"Pesan semula: $1"],
+ [/^Option ([ABC]) is incomplete.*$/,"Pilihan $1 belum lengkap: perlu kedai, harga dan bilangan hari."],
+ [/^Option ([ABC]): the link must start with https:\/\/$/,"Pilihan $1: pautan mesti bermula dengan https://"],
+ [/^Something similar was already requested: (.*) by (.*) on (.*)\.\nSave anyway\?$/,"Barang serupa sudah dimohon: $1 oleh $2 pada $3.\nSimpan juga?"],
+ [/^This is already (purchased|reimbursed)\..*$/,"Ini sudah selesai. Jika dipadam, ia hilang daripada jumlah dan eksport kewangan, dan tidak boleh dikembalikan. Padam?"],
+ [/^Already (purchased|reimbursed): this entry is locked\.$/,"Sudah selesai: permohonan ini dikunci."],
+ [/^Clear ALL (\d+) requests[\s\S]*$/,"Kosongkan SEMUA $1 permohonan dan tuntutan, berserta komen, makluman dan bajet?\n\nTidak boleh dikembalikan. Nama pelulus, PIN dan tetapan disimpan."],
+ [/^Replace all current data with this backup\?$/,"Gantikan semua data dengan sandaran ini?"],
+ [/^(RM .*\)) · requested by (.*)$/,"$1 · dimohon oleh $2"],
+ [/^(Version \d+ ·) Shortcuts:$/,"$1 Pintasan:"],
+ [/^Welcome, (.*)$/,"Selamat datang, $1"],
+ [/^New procurement request: (.*)$/,"Permohonan pembelian baru: $1"],[/^New claim request: (.*)$/,"Tuntutan baru: $1"],
+ [/^Your (procurement|claim) request is (\w+): (.*)$/,(m,a,b,c)=>(a==="claim"?"Tuntutan":"Permohonan pembelian")+" anda "+w_(b[0].toUpperCase()+b.slice(1)).toLowerCase()+": "+c],
+ [/^Question from the approver: (.*)$/,"Soalan daripada pelulus: $1"],[/^Reply from (.*)$/,"Balasan daripada $1"]
+];
+let lang="en";try{lang=localStorage.getItem("pch_lang")||"en"}catch(e){}
+function tr(s){
+  if(lang!=="ms"||!s)return s;
+  const k=String(s).trim();let o=MS.get(k);
+  if(o===undefined)for(const p of PAT)if(p[0].test(k)){o=k.replace(p[0],p[1]);break}
+  return o===undefined?s:String(s).replace(k,()=>o);
+}
+function trNode(n){
+  const p=n.parentElement;if(!p||p.closest('[translate="no"],script,style,textarea'))return;
+  if(n._out!==n.nodeValue)n._en=n.nodeValue;
+  const v=tr(n._en);n._out=v;if(n.nodeValue!==v)n.nodeValue=v;
+}
+const ATTRS=["placeholder","title","aria-label"];
+function trEl(e){
+  if(e.closest('[translate="no"]'))return;
+  ATTRS.forEach(a=>{const cur=e.getAttribute(a);if(cur==null)return;e._a=e._a||{};const m=e._a[a]=e._a[a]||{};
+    if(m.out!==cur)m.en=cur;m.out=tr(m.en);if(cur!==m.out)e.setAttribute(a,m.out)});
+}
+function trTree(root){
+  if(root.nodeType===3)return trNode(root);
+  if(root.nodeType!==1)return;
+  trEl(root);root.querySelectorAll("*").forEach(trEl);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))trNode(n);
+}
+new MutationObserver(list=>list.forEach(m=>{
+  if(m.type==="childList")m.addedNodes.forEach(trTree);
+  else if(m.type==="characterData")trNode(m.target);
+  else trEl(m.target);
+})).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+const askEn=window.confirm.bind(window);window.confirm=msg=>askEn(tr(msg));
+function setLang(l){lang=l;try{localStorage.setItem("pch_lang",l)}catch(e){}document.documentElement.lang=l;$("lang").textContent=l==="ms"?"English":"Bahasa Melayu";render();trTree(document.body)}
+$("lang").onclick=()=>setLang(lang==="ms"?"en":"ms");
 loadStore();myId=getMe();
 try{const ai=sessionStorage.getItem("pch_in"),a=ai!==null?approvers()[+ai]:null;if(a){approver=Object.assign({i:+ai},a);isChecker=true}}catch(e){}
 recompute();setRole();render();
@@ -1215,6 +1709,7 @@ $("wipe").onclick=()=>{
 $("rstf").onchange=function(){const f=this.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=()=>{try{const x=JSON.parse(rd.result);if(!Array.isArray(x.raw))throw 0;if(!confirm("Replace all current data with this backup?"))return;
     raw=x.raw;decs=x.decs||{};cmts=x.cmts||{};budgets=x.budgets||{};notes=x.notes||[];recompute();render()}catch(e){toast("That is not a valid backup file.")}};
-  rd.readAsText(f);this.value=""};</script>
+  rd.readAsText(f);this.value=""};setLang(lang);
+</script>
 </body>
 </html>
