@@ -1,5 +1,3 @@
-Index:  
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -101,12 +99,13 @@ Index:
 <dialog id="dlg" class="wide">
   <h3 id="dt" style="margin:0">New procurement request</h3>
   <div class="flag warn" id="f_rejnote" hidden></div>
-  <p class="hint" id="fhint"><b>This form is for staff to order required items.</b> Shopee: URGENT items (fast). Pinduoduo (PDD): NON-URGENT items (cheap, about 1 month). Local stores like Mr DIY can be fastest and cheapest. Give 3 options and order early.</p>
+  <p class="hint" id="fhint">Fields with * are needed. Give 3 options and order early.</p>
+  <h4 class="step pf">1. What do you need?</h4>
   <label id="l_item">Product Name *</label><input id="f_item" maxlength="120">
-  <div class="row pf"><div><label>Existing Stock Quantity *</label><input id="f_stock" type="number" min="0" step="1" inputmode="numeric"></div><div><label>How is it used? *</label><select id="f_utype"><option value="monthly">Every month</option><option value="periodic">Every few months</option><option value="once">One-time need</option></select></div></div>
-  <div class="pf" id="w_month"><label>Monthly Consume Quantity *</label><input id="f_month" type="number" min="0" step="1" inputmode="numeric"></div>
+  <div class="row pf"><div><label>How many do you have now? *</label><input id="f_stock" type="number" min="0" step="1" inputmode="numeric"></div><div><label>How is it used? *</label><select id="f_utype"><option value="monthly">Every month</option><option value="periodic">Every few months</option><option value="once">One-time need</option></select></div></div>
+  <div class="pf" id="w_month"><label>How many are used per month? *</label><input id="f_month" type="number" min="0" step="1" inputmode="numeric"></div>
   <div class="row pf" id="w_per" hidden><div><label>Quantity used each time *</label><input id="f_pqty" type="number" min="1" step="1" inputmode="numeric"></div><div><label>Used every how many months? *</label><input id="f_pmon" type="number" min="1" step="1" inputmode="numeric"></div></div>
-  <div class="pf"><label>Purpose *</label><textarea id="f_purpose" rows="2" maxlength="300" placeholder="What is it for, and which team will use it?"></textarea></div>
+  <div class="pf"><label>What is it for? *</label><textarea id="f_purpose" rows="2" maxlength="300" placeholder="What is it for, and which team will use it?"></textarea></div>
   <div class="row"><div><label id="l_qty">Order Quantity *</label><input id="f_qty" type="number" min="1" step="1" value="1" inputmode="numeric"></div><div class="cf"><label>Unit price (RM) *</label><input id="f_price" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
   <div class="pf"><label>Date of Usage *</label><input id="f_use" type="date"></div>
   <div class="flag info pf" id="f_urginfo" hidden></div>
@@ -114,19 +113,20 @@ Index:
   <div class="cf"><label>Date of expense</label><input id="f_date" type="date"></div>
   <details class="pf more"><summary>More details (optional): preferred brand, other specs</summary><label>Preferred Brand</label><input id="f_brand" maxlength="60"><label>Other Required Specs</label><textarea id="f_specs" rows="2" maxlength="300" placeholder="Size, colour, model, certificate…"></textarea></details>
   <div class="pf" id="w_opts">
-    <label>Options: at least 3, from different shops, platforms or local stores *</label>
+    <h4 class="step">2. Where to buy?</h4>
+    <label>Compare 3 shops or platforms *</label>
     <div id="opts"><div class="opt" id="opt0">
-      <div class="oh"><label class="ck"><input type="radio" name="rec" value="0"> Option A</label><span class="m">tick = my pick</span></div>
+      <div class="oh"><label class="ck"><input type="radio" name="rec" value="0"> Option A</label><span class="m">Tick if you recommend it</span></div>
       <div class="row"><div class="g2w"><input id="o0_where" list="plats" maxlength="60" placeholder="Platform or store *" aria-label="Option A platform or store"></div><div><select id="o0_type" aria-label="Option A type"><option value="online">Online</option><option value="store">Local store</option></select></div></div>
       <div class="row"><input id="o0_price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Unit price RM *" aria-label="Option A unit price"><input id="o0_ship" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Delivery RM" aria-label="Option A delivery"><input id="o0_days" type="number" min="0" step="1" inputmode="numeric" placeholder="Days to arrive *" aria-label="Option A days"></div>
       <div class="row"><input id="o0_link" type="url" placeholder="Link (optional for stores)" aria-label="Option A link"><input id="o0_note" maxlength="120" placeholder="Note: quality / stock" aria-label="Option A note"></div>
     </div><div class="opt" id="opt1">
-      <div class="oh"><label class="ck"><input type="radio" name="rec" value="1"> Option B</label><span class="m">tick = my pick</span></div>
+      <div class="oh"><label class="ck"><input type="radio" name="rec" value="1"> Option B</label><span class="m">Tick if you recommend it</span></div>
       <div class="row"><div class="g2w"><input id="o1_where" list="plats" maxlength="60" placeholder="Platform or store *" aria-label="Option B platform or store"></div><div><select id="o1_type" aria-label="Option B type"><option value="online">Online</option><option value="store">Local store</option></select></div></div>
       <div class="row"><input id="o1_price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Unit price RM *" aria-label="Option B unit price"><input id="o1_ship" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Delivery RM" aria-label="Option B delivery"><input id="o1_days" type="number" min="0" step="1" inputmode="numeric" placeholder="Days to arrive *" aria-label="Option B days"></div>
       <div class="row"><input id="o1_link" type="url" placeholder="Link (optional for stores)" aria-label="Option B link"><input id="o1_note" maxlength="120" placeholder="Note: quality / stock" aria-label="Option B note"></div>
     </div><div class="opt" id="opt2">
-      <div class="oh"><label class="ck"><input type="radio" name="rec" value="2"> Option C</label><span class="m">tick = my pick</span></div>
+      <div class="oh"><label class="ck"><input type="radio" name="rec" value="2"> Option C</label><span class="m">Tick if you recommend it</span></div>
       <div class="row"><div class="g2w"><input id="o2_where" list="plats" maxlength="60" placeholder="Platform or store *" aria-label="Option C platform or store"></div><div><select id="o2_type" aria-label="Option C type"><option value="online">Online</option><option value="store">Local store</option></select></div></div>
       <div class="row"><input id="o2_price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Unit price RM *" aria-label="Option C unit price"><input id="o2_ship" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Delivery RM" aria-label="Option C delivery"><input id="o2_days" type="number" min="0" step="1" inputmode="numeric" placeholder="Days to arrive *" aria-label="Option C days"></div>
       <div class="row"><input id="o2_link" type="url" placeholder="Link (optional for stores)" aria-label="Option C link"><input id="o2_note" maxlength="120" placeholder="Note: quality / stock" aria-label="Option C note"></div>
@@ -137,9 +137,10 @@ Index:
     <p class="m" id="f_tot" style="margin:8px 0 0"></p>
     <div id="o_prev"></div>
   </div>
+  <h4 class="step pf">3. About you</h4>
   <div class="row"><div><label>Requested By *</label><input id="f_by" maxlength="60"></div><div><label>Your email (for updates)</label><input id="f_email" type="email" maxlength="80"></div></div>
   <div class="cf"><label>Note (optional)</label><textarea id="f_note" rows="2" maxlength="300"></textarea></div>
-  <div class="row"><div><label>Category</label><select id="f_cat"></select></div><div class="cf"><label>Urgency</label><select id="f_urg"><option>Normal</option><option>Urgent</option></select></div></div>
+  <div class="row"><div><label>Category</label><select id="f_cat"></select></div></div>
   <div class="cf"><label>Link (optional)</label><input id="f_link" type="url" placeholder="https://…"></div>
   <label>Picture (optional)</label><input id="f_pic" type="file" accept="image/*">
   <img id="prev" class="prev" alt="" hidden>
