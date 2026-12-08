@@ -403,7 +403,7 @@ dialog.guide[open]{display:flex;flex-direction:column}
   <div id="ov" hidden>
     <div class="bar">
       <select id="mon" style="flex:1"></select>
-      <button id="bset" hidden><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Set budgets</button><button id="bkp" hidden><svg class="ic" aria-hidden="true"><use href="#i-database"/></svg>Backup</button><button id="rst" hidden><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Restore</button><input type="file" id="rstf" accept=".json" hidden>
+      <button id="bset" hidden><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Set budgets</button><button id="bkp" hidden><svg class="ic" aria-hidden="true"><use href="#i-database"/></svg>Backup</button><button id="rst" hidden><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Restore</button><input type="file" id="rstf" accept=".json" hidden><button id="wipe" hidden style="color:var(--no);border-color:var(--no)"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Clear all data</button>
       <button class="p" id="exp" hidden><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Export approved (CSV)</button><button id="prt"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg>Print</button>
     </div>
     <div class="card"><h3>Budget used this month</h3><div id="buds"></div></div>
@@ -525,7 +525,7 @@ dialog.guide[open]{display:flex;flex-direction:column}
   <div style="margin-top:12px"><button id="nclose">Close</button></div>
 </dialog>
 <dialog id="imgd"><img id="big" alt="" style="width:100%;border-radius:10px"><div style="margin-top:10px"><button id="imgx">Close</button></div></dialog>
-<p class="foot">Version 7 · Shortcuts: <kbd>/</kbd> search · <kbd>N</kbd> new entry</p>
+<p class="foot">Version 8 · Shortcuts: <kbd>/</kbd> search · <kbd>N</kbd> new entry</p>
 <div id="toasts" aria-live="polite"></div>
 <script>
 /* Shows any fault on screen, so it can be reported with a screenshot */
@@ -643,7 +643,6 @@ function drawList(){
   const L=$("list");L.textContent="";
   if(!vis.length){
     const e=el("div","empty");e.appendChild(ic("inbox"));e.appendChild(document.createTextNode(review?"Nothing waiting for review":mine.length?"No matches.":"Nothing here yet. Click the Add button to start."));
-    if(!raw.length){e.appendChild(document.createElement("br"));const b=el("button",null,"Load sample data");b.style.marginTop="10px";b.onclick=loadSample;e.appendChild(b)}
     L.appendChild(e);return}
   vis.forEach(r=>{
     const it=el("div","item "+r.state+(r.urgent?" urg":""));
@@ -1183,24 +1182,8 @@ $("gdlg").addEventListener("keydown",e=>{if(e.key==="ArrowRight"&&!$("gnext").di
 function setRole(){
   document.body.classList.toggle("approver",isChecker);
   $("role").textContent=isChecker?"Approver desk · "+approver.name+": review, approve or reject requests.":"You can add requests and comments. Only the two approvers can approve (use Approver login).";
-  ["bset","exp","rv","bkp","rst","settings"].forEach(i=>$(i).hidden=!isChecker);
+  ["bset","exp","rv","bkp","rst","wipe","settings"].forEach(i=>$(i).hidden=!isChecker);
   isChecker?setBtn("login","logout","Log out"):setBtn("login","lock","Approver login");
-}
-function loadSample(){
-  const m=curMon(),d=n=>m+"-"+String(n).padStart(2,"0"),now=Date.now(),use=n=>{const x=new Date();x.setDate(x.getDate()+n);return iso(x)};
-  const base=(i,type,item,qty,price,cat,by,day)=>({id:"s"+i,type:type,item:item,qty:qty,price:price,cat:cat,by:by,date:d(day),urgent:false,link:"",note:"",pic:"",receipt:"",email:"",uid:myId,created:now-i*1000});
-  const P=(i,item,qty,cat,by,day,o)=>Object.assign(base(i,"Procurement",item,qty,0,cat,by,day),{utype:"monthly"},o);
-  const O=(i,type,where,price,ship,days,note,link)=>({i:i,type:type,where:where,price:price,ship:ship,days:days,note:note||"",link:link||""});
-  raw=[P(1,"A4 paper (box of 5 reams)",4,"Office","Aisyah",3,{stock:2,monthly:6,purpose:"Daily printing for the admin team",need:use(7),urgent:true,urgWhy:"Printer paper runs out this week",brand:"Double A",specs:"80gsm, white",rec:1,recWhy:"Cheapest option that arrives in time",
-      opts:[O(0,"store","Mr DIY Alor Gajah",62,3,0,"In stock, checked on shelf"),O(1,"online","Shopee",58,6,4,"Official store, 4.8 stars","https://example.com/a4"),O(2,"online","Pinduoduo (PDD)",44,4.5,30,"Cheapest but slow")]}),
-    P(2,"Wireless mouse",3,"IT","Daniel",5,{stock:0,monthly:1,purpose:"Replace broken mice for the design team",need:use(40),brand:"Logitech",specs:"",rec:2,recWhy:"Not urgent, cheapest",
-      opts:[O(0,"online","Shopee",45,5,5,"Logitech official"),O(1,"store","Mr DIY Melaka",49,6,0,"In stock"),O(2,"online","Pinduoduo (PDD)",32,4,30,"Generic brand, cheaper")]}),
-    P(3,"Cleaning event supplies",1,"Maintenance","Mei Ling",8,{stock:0,utype:"once",monthly:0,purpose:"Annual office cleaning day",need:use(30),brand:"",specs:"Gloves, bags, disinfectant",rec:0,recWhy:"One shop has everything",single:true,singleWhy:"Local store has all items in one trip",
-      opts:[O(0,"store","Mr DIY Alor Gajah",120,0,0,"All items in stock")]}),
-    base(4,"Claim","Grab to client meeting",1,38.5,"Travel","Hafiz",4),base(5,"Claim","Team lunch",1,186,"Food","Aisyah",6),base(6,"Claim","Parking fees",1,24,"Travel","Daniel",9)];
-  raw.forEach(x=>{if(x.opts){const c=chosenOpt(x);x.price=c.price;x.ship=c.ship;x.link=c.link||""}});
-  decs={s1:{status:"Approved",reason:"",paid:true,ap:"Sample approver"},s3:{status:"Rejected",reason:"Please split into two smaller requests.",paid:false,ap:"Sample approver"},s4:{status:"Approved",reason:"",paid:false,ap:"Sample approver"},s5:{status:"Approved",reason:"",paid:true,ap:"Sample approver"}};
-  cmts={};notes=[];recompute();render();toast("Sample data loaded");
 }
 const THEMES=["auto","light","dark"];let theme="auto";
 function applyTheme(t){const r=document.documentElement;t==="auto"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",t);setBtn("theme",({auto:"contrast",light:"sun",dark:"moon"})[t],({auto:"Auto",light:"Light",dark:"Dark"})[t])}
@@ -1224,6 +1207,11 @@ $("login").onclick=()=>{
 };
 $("bkp").onclick=()=>dl(new Blob([JSON.stringify({raw:raw,decs:decs,cmts:cmts,budgets:budgets,notes:notes})],{type:"application/json"}),"procurement-backup-"+today()+".json");
 $("rst").onclick=()=>$("rstf").click();
+$("wipe").onclick=()=>{
+  if(!isChecker||!confirm("Clear ALL "+raw.length+" requests and claims, with their comments, updates and budgets?\n\nThis cannot be undone. Approver names, PINs and settings are kept."))return;
+  raw=[];decs={};cmts={};budgets={};notes=[];sel.clear();openC.clear();openT.clear();Object.keys(drafts).forEach(k=>delete drafts[k]);
+  recompute();render();toast("All data cleared");
+};
 $("rstf").onchange=function(){const f=this.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=()=>{try{const x=JSON.parse(rd.result);if(!Array.isArray(x.raw))throw 0;if(!confirm("Replace all current data with this backup?"))return;
     raw=x.raw;decs=x.decs||{};cmts=x.cmts||{};budgets=x.budgets||{};notes=x.notes||[];recompute();render()}catch(e){toast("That is not a valid backup file.")}};
