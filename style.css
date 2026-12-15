@@ -317,3 +317,27 @@ dialog.guide[open]{display:flex;flex-direction:column}
 @media (max-width:560px){.opt .row{flex-wrap:wrap}.opt .row>*{flex:1 1 130px}}
 .w-t2 em .pin{right:-20px}
 .gdots{flex-wrap:nowrap;gap:3px}.gdots i{width:6px;height:6px;flex:none}.gdots i.on{width:14px}
+
+#moreopt{width:100%;border-style:dashed;color:var(--ac)}
+#shopinfo{margin:12px 0 10px}
+.hero h1{padding-right:54px}
+.gnav{gap:6px}.gnav button{flex:none;padding:9px 11px}.gdots{min-width:0;overflow:hidden}
+
+/* ===== missing or wrong boxes ===== */
+input.invalid,select.invalid,textarea.invalid{border:2px solid var(--no)!important;background:var(--nob)}
+input.invalid:focus,textarea.invalid:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--no) 30%,transparent)}
+.opt:has(.invalid){border-color:var(--no)}
+.ferr{display:flex;align-items:center;gap:6px;margin:5px 0 0;color:var(--no);font-size:13px;font-weight:600}
+.ferr::before{content:"!";display:inline-grid;place-items:center;flex:none;width:16px;height:16px;border-radius:50%;background:var(--no);color:var(--card);font-size:11px;font-weight:800}
+input[type=radio].invalid{outline:2px solid var(--no);outline-offset:2px}
+
+/* ===== picture per shop ===== */
+.opl{margin:10px 0 4px}
+.opp{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.opp .prev{cursor:zoom-in}.opp button{font-size:13px;padding:5px 12px}
+.opth{width:74px;height:74px;object-fit:cover;border-radius:10px;border:1px solid var(--bd);cursor:zoom-in}
+
+/* ===== phone tabs: longer Bahasa Melayu names must fit ===== */
+@media (max-width:640px){
+  .tab{min-width:0;flex-direction:column;gap:3px;padding:8px 4px;font-size:13px;line-height:1.25}
+  .tab i{margin-left:0}
+}
