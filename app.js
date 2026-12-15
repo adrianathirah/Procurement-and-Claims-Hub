@@ -765,7 +765,7 @@ You can add requests and comments. Only the two approvers can approve (use Appro
 Approver login|Log masuk pelulus
 Log out|Log keluar
 Settings|Tetapan
-Updates|Kemas kini
+Updates|Makluman
 Auto|Auto
 Light|Cerah
 Dark|Gelap
@@ -834,7 +834,7 @@ Date of usage|Tarikh diperlukan
 Preferred brand|Jenama pilihan
 Purpose|Tujuan
 Why urgent|Sebab segera
-Why this option|Sebab pilihan ini disyorkan
+Why this option|Sebab pilih ini
 Other specs|Spesifikasi lain
 Only one supplier|Hanya satu pembekal
 Resubmitted. Rejected before because|Dihantar semula. Dulu ditolak kerana
@@ -905,17 +905,17 @@ Local store|Kedai setempat
 Unit price RM *|Harga seunit RM *
 Delivery RM|Penghantaran RM
 Days to arrive *|Hari untuk sampai *
-Link (optional for stores)|Pautan (pilihan bagi kedai)
+Link (optional for stores)|Pautan (tidak wajib untuk kedai)
 Note: quality / stock|Nota: kualiti / stok
 + Add another shop|+ Tambah kedai lain
 Only one supplier is available for this item|Hanya ada satu pembekal untuk barang ini
 Why only one supplier?|Kenapa hanya satu pembekal?
 Why this option? *|Sebab pilihan ini disyorkan? *
-One line, e.g. cheapest that arrives in time|Satu ayat, cth. paling murah dan tiba tepat pada masanya
+One line, e.g. cheapest that arrives in time|Satu ayat, cth. paling murah yang sempat sampai
 Please compare 3 shops or platforms.|Sila bandingkan 3 kedai atau platform.
 Fill in at least two options to see the comparison table.|Sila isikan sekurang-kurangnya dua pilihan untuk memaparkan jadual perbandingan.
 Requested By *|Pemohon *
-Your email (for updates)|E-mel anda (untuk kemas kini)
+Your email (for updates)|E-mel anda (untuk makluman)
 Note (optional)|Nota (pilihan)
 Category|Kategori
 Link (optional)|Pautan (pilihan)
@@ -936,7 +936,7 @@ Approver|Pelulus
 PIN|PIN
 Log in|Log masuk
 Wrong PIN.|PIN salah.
-No updates yet.|Belum ada kemas kini.
+No updates yet.|Belum ada makluman.
 Product name, quantity and Requested by are required.|Nama barang, kuantiti dan nama pemohon wajib diisi.
 Item, quantity and Requested by are required.|Barang, kuantiti dan nama pemohon wajib diisi.
 Enter a valid email address or leave it empty.|Masukkan e-mel yang sah atau biarkan kosong.
@@ -1042,7 +1042,7 @@ Help: opens this guide.|Bantuan: buka panduan ini.
 Approver login: for the two approvers only.|Log masuk pelulus: untuk dua pelulus sahaja.
 Updates: decisions and questions.|Kemas kini: keputusan dan soalan.
 Light or dark screen.|Skrin cerah atau gelap.
-Tabs: Procurement = to buy. Claims = already paid. Overview = totals.|Tab: Pembelian = nak beli. Tuntutan bayaran = sudah bayar. Ringkasan = jumlah.
+Tabs: Procurement = to buy. Claims = already paid. Overview = totals.|Tab: Pembelian = nak beli. Tuntutan = sudah bayar. Ringkasan = jumlah.
 Search…|Cari…
 + Add procurement|+ Tambah pembelian
 New request|Permohonan baru
@@ -1065,8 +1065,8 @@ What it is for, and which team.|Kegunaan, dan untuk pasukan mana.
 The day you need it.|Tarikh diperlukan.
 3 options|3 pilihan
 Compare shops|Banding kedai
-Why this option?|Sebab pilihan ini disyorkan?
-Cheapest that arrives in time|Paling murah dan tiba tepat pada masanya
+Why this option?|Kenapa pilih ini?
+Cheapest that arrives in time|Paling murah yang sempat sampai
 Tick the one you recommend.|Tandakan pilihan yang disyorkan.
 For each: shop, price, delivery cost, days to arrive. Paste the link if online.|Untuk setiap satu: kedai, harga, kos penghantaran, tempoh sampai. Letak pautan jika beli online.
 One line why. Only one supplier? Tick that box and explain.|Sebab ringkas (1 ayat). Hanya satu pembekal? Tandakan kotak tersebut dan nyatakan sebab.
@@ -1102,7 +1102,7 @@ Press Resubmit. Your old answers are filled in. Change only what is needed, then
 Claim money back|Tuntut balik wang
 For money you already paid for the company.|Untuk wang yang anda sudah bayar bagi pihak syarikat.
 Receipt photo|Gambar resit
-Open Claims, press Add claim.|Buka Tuntutan bayaran, tekan Tambah tuntutan.
+Open Claims, press Add claim.|Buka Tuntutan, tekan Tambah tuntutan.
 Attach the receipt photo. After payment it shows Reimbursed.|Lampirkan gambar resit. Selepas dibayar, statusnya Sudah dibayar balik.
 Buttons|Butang
 Tap a button name to see what it does.|Tekan nama butang untuk lihat fungsinya.
@@ -1169,7 +1169,7 @@ const PAT=[
  [/^After this order: (\S+) month\(s\) of stock\.(.*)$/,(m,a,b)=>"Selepas pesanan ini: stok "+a+" bulan."+(b?" Pesanan yang besar.":"")],
  [/^Existing stock \((.*)\) already covers the quantity ordered \((.*)\)\.$/,"Stok sedia ada ($1) sudah cukup untuk kuantiti dipesan ($2)."],
  [/^Option ([ABC])$/,"Pilihan $1"],[/^Option ([ABC]) · (.*)$/,(m,a,b)=>"Pilihan "+a+" · "+b.replace("(local store)","(kedai setempat)")],
- [/^Best: Option ([ABC]) (.*)$/,(m,a,b)=>"Terbaik: Pilihan "+a+" "+days_(b).replace("Cheapest that arrives in time","Paling murah dan tiba tepat pada masanya")],
+ [/^Best: Option ([ABC]) (.*)$/,(m,a,b)=>"Terbaik: Pilihan "+a+" "+days_(b).replace("Cheapest that arrives in time","Paling murah yang sempat sampai")],
  [/^2nd: Option ([ABC]) (.*)$/,(m,a,b)=>"Ke-2: Pilihan "+a+" "+days_(b).replace(" cheaper"," lebih murah").replace(" more,"," lebih mahal,").replace("too late","terlambat")],
  [/^The requester chose Option ([ABC]) (.*?) instead\.(?: Reason: (.*))?$/,(m,a,b,c)=>"Pemohon pilih Pilihan "+a+" "+b+"."+(c?" Sebab: "+c:"")],
  [/^In time for (.*)\?$/,"Sempat sebelum $1?"],
@@ -1190,9 +1190,9 @@ const PAT=[
  [/^Something similar was already requested: (.*) by (.*) on (.*)\.\nSave anyway\?$/,"Barang serupa sudah dimohon: $1 oleh $2 pada $3.\nSimpan juga?"],
  [/^This is already (purchased|reimbursed)\..*$/,"Ini sudah selesai. Jika dipadam, ia hilang daripada jumlah dan eksport kewangan, dan tidak boleh dikembalikan. Padam?"],
  [/^Already (purchased|reimbursed): this entry is locked\.$/,"Sudah selesai: permohonan ini dikunci."],
- [/^Clear ALL (\d+) requests[\s\S]*$/,"Kosongkan SEMUA $1 permohonan dan tuntutan, berserta komen, kemas kini dan bajet?\n\nTidak boleh dikembalikan. Nama pelulus, PIN dan tetapan disimpan."],
+ [/^Clear ALL (\d+) requests[\s\S]*$/,"Kosongkan SEMUA $1 permohonan dan tuntutan, berserta komen, makluman dan bajet?\n\nTidak boleh dikembalikan. Nama pelulus, PIN dan tetapan disimpan."],
  [/^Replace all current data with this backup\?$/,"Gantikan semua data dengan sandaran ini?"],
- [/^(RM .*\)) · requested by (.*)$/,"$1 · pemohon: $2"],
+ [/^(RM .*\)) · requested by (.*)$/,"$1 · dimohon oleh $2"],
  [/^(Version \d+ ·) Shortcuts:$/,"$1 Pintasan:"],
  [/^Welcome, (.*)$/,"Selamat datang, $1"],
  [/^New procurement request: (.*)$/,"Permohonan pembelian baru: $1"],[/^New claim request: (.*)$/,"Tuntutan baru: $1"],
