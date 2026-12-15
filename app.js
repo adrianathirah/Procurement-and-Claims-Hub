@@ -3,7 +3,7 @@ const CATS=["Office","Travel","IT","Food","Maintenance","Other"];
 const TABS=[["Procurement","Procurement","cart"],["Claim","Claims","card"],["Overview","Overview","chart"]];
 const KEY="pch_v1";
 /* Seed settings: fill in so every copy shares the same approvers and email service. */
-const SEED={approvers:[{name:"",email:"",pin:""},{name:"",email:"",pin:""}],mail:{service:"",template:"",key:"",siteUrl:""},urgentDays:21};
+const SEED={approvers:[{name:"",email:"",pin:""},{name:"",email:"",pin:""}],mail:{service:"",template:"",key:"",siteUrl:""},urgentDays:21,lowLimit:50};
 const SORTS={
   urgent:(a,b)=>(!!b.urgent-!!a.urgent)||(b.date||"").localeCompare(a.date||"")||(b.created||0)-(a.created||0),
   old:(a,b)=>(a.date||"").localeCompare(b.date||"")||(a.created||0)-(b.created||0),
@@ -12,6 +12,7 @@ const SORTS={
 };
 /* ===== utils ===== */
 const $=i=>document.getElementById(i);
+function keep(e){e.setAttribute("translate","no");return e}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 const fmt=n=>"RM "+Number(n||0).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2});
 const safeUrl=u=>/^https:\/\//i.test(u||"")?u:"";
@@ -54,7 +55,7 @@ function decide(id,status,reason,paid){
   if(r&&(status!==(old.status||"Pending")||!!paid!==!!old.paid))notify("decision",r,{what:paid?doneWord(r.type):status,reason:v.reason});
   decs[id]=v;recompute();render();return Promise.resolve();
 }
-function del(id){raw=raw.filter(r=>r.id!==id);recompute();render()}
+function del(id){raw=raw.filter(r=>r.id!==id);delete decs[id];delete cmts[id];notes=notes.filter(n=>n.eid!==id);sel.delete(id);recompute();render();toast("Deleted")}
 function overMsg(r){
   const b=Number(budgets[r.cat]||0);if(!b)return"";
   const m=mkey(r),spent=rows.filter(x=>x.id!==r.id&&x.cat===r.cat&&mkey(x)===m&&(x.state==="Approved"||x.state==="Done")).reduce((a,x)=>a+x.total,0);
@@ -109,16 +110,16 @@ function drawList(){
   const L=$("list");L.textContent="";
   if(!vis.length){
     const e=el("div","empty");e.appendChild(ic("inbox"));e.appendChild(document.createTextNode(review?"Nothing waiting for review":mine.length?"No matches.":"Nothing here yet. Click the Add button to start."));
-    if(!raw.length){e.appendChild(document.createElement("br"));const b=el("button",null,"Load sample data");b.style.marginTop="10px";b.onclick=loadSample;e.appendChild(b)}
     L.appendChild(e);return}
   vis.forEach(r=>{
     const it=el("div","item "+r.state+(r.urgent?" urg":""));
     if(isChecker&&r.state==="Pending"&&tab==="Claim"){const c=el("input","chk");c.type="checkbox";c.checked=sel.has(r.id);c.onchange=()=>{c.checked?sel.add(r.id):sel.delete(r.id);drawList()};it.appendChild(c)}
     let th;
-    if(r.pic){th=el("img","th");th.src=r.pic;th.alt=r.item||"";th.onclick=()=>{$("big").src=r.pic;$("imgd").showModal()}}
+    const shot=r.pic||(r.opts&&r.opts.length?chosenOpt(r).pic:"");
+    if(shot){th=el("img","th");th.src=shot;th.alt=r.item||"";th.onclick=()=>zoom(shot)}
     else{th=el("div","th");th.appendChild(ic(tab==="Claim"?"card":"package"))}
     const mid=el("div","mid");
-    mid.appendChild(el("div","t",r.item));
+    mid.appendChild(keep(el("div","t",r.item)));
     const meta=el("div","m");
     if(r.urgent)meta.appendChild(ib("span","badge b-urg","flame","Urgent"));
     meta.appendChild(ib("span","badge b-"+r.state,{Pending:"clock",Approved:"circlecheck",Rejected:"ban",Done:"flag"}[r.state],r.state==="Done"?doneWord(r.type):r.state==="Approved"?"Approved · awaiting "+(r.type==="Claim"?"reimbursement":"purchase"):r.state));
@@ -127,11 +128,11 @@ function drawList(){
     mid.appendChild(meta);
     const who=el("div","who"),av=el("span","av",(r.by||"?").trim().slice(0,1).toUpperCase());
     av.style.setProperty("--h",String([...(r.by||"")].reduce((a,c)=>a+c.charCodeAt(0),0)*37%360));
-    who.appendChild(av);who.appendChild(document.createTextNode([r.by,r.date].filter(Boolean).join(" · ")));mid.appendChild(who);
-    if(r.type==="Procurement"&&r.stock!=null)mid.appendChild(factsBox(r));
+    who.appendChild(av);who.appendChild(keep(el("span",null,[r.by,r.date].filter(Boolean).join(" · "))));mid.appendChild(who);
+    if(r.type==="Procurement"&&r.purpose)mid.appendChild(factsBox(r));
     if(r.opts&&r.opts.length){const co=chosenOpt(r);mid.appendChild(ib("div","m nt",co.type==="store"?"store":"globe","Recommended: "+co.where+" · "+fmt(r.total)+" · "+(Number(co.days)===0?"same day":co.days+" day(s)")));if(openT.has(r.id))mid.appendChild(compareTable(r))}
-    if(r.note)mid.appendChild(ib("div","m nt","note",r.note));
-    if(r.state==="Rejected"&&r.reason){const w=el("div","why");w.appendChild(el("b",null,"Reason for rejection"));w.appendChild(document.createTextNode(r.reason));mid.appendChild(w)}
+    if(r.note)mid.appendChild(keep(ib("div","m nt","note",r.note)));
+    if(r.state==="Rejected"&&r.reason){const w=el("div","why");w.appendChild(el("b",null,"Reason for rejection"));w.appendChild(keep(el("span",null,r.reason)));mid.appendChild(w)}
     if(r.apBy&&r.state!=="Pending")mid.appendChild(ib("div","m nt","shield",(r.state==="Rejected"?"Rejected":r.state==="Done"?doneWord(r.type):"Approved")+" by "+r.apBy));
     const u=safeUrl(r.link);
     if(u){const a=ib("a","link","external","Open link");a.href=u;a.target="_blank";a.rel="noopener noreferrer";mid.appendChild(a)}
@@ -146,9 +147,11 @@ function drawList(){
       if(r.state==="Rejected")acts.appendChild(ib("span","m nt","clock","Waiting for the requester to resubmit"));
     }
     if(r.state==="Rejected"&&mine2&&!isChecker){const b=ib("button","p","repeat","Resubmit");b.onclick=()=>openForm(r);acts.appendChild(b)}
-    if((isChecker&&r.state!=="Done")||(mine2&&r.state==="Pending")){
-      const e=ib("button",null,"pencil","Edit");e.onclick=()=>openForm(r);acts.appendChild(e);
-      const d=ib("button",null,"trash","Delete");d.onclick=()=>{if(confirm("Delete this entry?"))del(r.id)};acts.appendChild(d);
+    if((isChecker&&r.state!=="Done")||(mine2&&r.state==="Pending")){const e=ib("button",null,"pencil","Edit");e.onclick=()=>openForm(r);acts.appendChild(e)}
+    if(isChecker||(mine2&&r.state==="Pending")){
+      const d=ib("button","no","trash","Delete");
+      d.onclick=()=>{if(confirm(r.state==="Done"?"This is already "+doneWord(r.type).toLowerCase()+". Deleting removes it from totals and the finance export, and cannot be undone. Delete?":"Delete this entry? This cannot be undone."))del(r.id)};
+      acts.appendChild(d);
     }
     if(r.opts&&r.opts.length){const b=ib("button",null,"table","Compare options");b.onclick=()=>{openT.has(r.id)?openT.delete(r.id):openT.add(r.id);drawList()};acts.appendChild(b)}
     if(r.state==="Approved"||r.state==="Done"){const b=ib("button",null,"repeat","Reorder");b.onclick=()=>openForm(r,"reorder");acts.appendChild(b)}
@@ -160,7 +163,7 @@ function drawList(){
     it.appendChild(th);it.appendChild(mid);it.appendChild(pr);
     if(openC.has(r.id)){
       const cm=el("div","cm");
-      list.forEach(c=>{const d=el("div","c"+(c.chk?" chk2":""));d.appendChild(el("small",null,(c.chk?"Approver"+(c.who?" · "+c.who:""):"Requester")+" · "+new Date(c.at).toLocaleString("en-MY",{dateStyle:"medium",timeStyle:"short"})));d.appendChild(document.createTextNode(c.text));cm.appendChild(d)});
+      list.forEach(c=>{const d=el("div","c"+(c.chk?" chk2":""));d.appendChild(el("small",null,(c.chk?"Approver"+(c.who?" · "+c.who:""):"Requester")+" · "+new Date(c.at).toLocaleString("en-MY",{dateStyle:"medium",timeStyle:"short"})));d.appendChild(keep(el("span",null,c.text)));cm.appendChild(d)});
       const row=el("div","row"),inp=document.createElement("input");inp.placeholder=isChecker?"Ask a question, e.g. any cheaper option?":"Reply…";inp.maxLength=300;inp.value=drafts[r.id]||"";
       inp.oninput=()=>{drafts[r.id]=inp.value};
       const send=el("button","p","Send");send.style.flex="none";
@@ -218,18 +221,84 @@ $("bset").onclick=()=>{const b=$("binputs");b.textContent="";
   $("bdlg").showModal()};
 $("bcancel").onclick=()=>$("bdlg").close();
 $("bsave").onclick=()=>{const v={};CATS.forEach(c=>{const n=parseFloat($("bg_"+c).value);v[c]=n>0?n:0});budgets=v;persist();$("bdlg").close();render()};
+/* ===== red highlight for missing or wrong boxes ===== */
+function clearMarks(box){box.querySelectorAll(".ferr").forEach(e=>e.remove());box.querySelectorAll(".invalid").forEach(e=>{e.classList.remove("invalid");e.removeAttribute("aria-invalid")})}
+function mark(id,msg){
+  const f=$(id);f.classList.add("invalid");f.setAttribute("aria-invalid","true");
+  const card=f.closest(".opt"),row=f.parentElement.classList.contains("row")?f.parentElement:null;
+  const after=card?null:row||f;
+  if(card){if(!card.querySelector(".ferr"))card.appendChild(el("p","ferr",msg))}
+  else if(!(after.nextElementSibling&&after.nextElementSibling.classList.contains("ferr")))after.insertAdjacentElement("afterend",el("p","ferr",msg));
+}
+function showBad(box,list){
+  clearMarks(box);list.forEach(x=>mark(x[0],x[1]));
+  const first=box.querySelector(".invalid");
+  if(first){first.scrollIntoView({block:"center"});first.focus({preventScroll:true})}
+}
+const MAIL=/^\S+@\S+\.\S+$/;
+/* Every problem in the entry form, in screen order */
+function checkForm(){
+  const out=[],bad=(id,msg)=>out.push([id,msg||"This is required."]),P=tab!=="Claim",val=id=>$(id).value.trim();
+  const need=id=>{if(!val(id))bad(id)};
+  const count=(id,required,min)=>{const v=val(id);if(v===""){if(required)bad(id)}else if(!(+v>=min))bad(id,min?"Enter 1 or more.":"This cannot be less than 0.")};
+  const email=()=>{if(val("f_email")&&!MAIL.test(val("f_email")))bad("f_email","Enter a valid email, or leave it empty.")};
+  need("f_item");
+  if(!P){
+    count("f_qty",true,1);count("f_price",true,0);need("f_by");email();
+    if(val("f_link")&&!safeUrl(val("f_link")))bad("f_link","The link must start with https://");
+    return out;
+  }
+  const total=pickedTotal(),low=isLow(total),utype=val("f_utype"),use=val("f_use");
+  count("f_stock",!(low||utype==="once"),0);
+  if(utype==="monthly")count("f_month",!low,0);
+  if(utype==="periodic"){const req=!low||!!val("f_pqty")||!!val("f_pmon");count("f_pqty",req,1);count("f_pmon",req,1)}
+  need("f_purpose");count("f_qty",true,1);
+  const n=daysUntil(use),old=editId&&rows.find(x=>x.id===editId);
+  if(!use)bad("f_use");
+  else if(n<0&&(!old||old.state==="Rejected"||old.need!==use))bad("f_use","Pick today or a later date.");
+  if(use&&n<=urgentDays()&&!val("f_urgwhy"))bad("f_urgwhy","It is urgent. Write a short reason.");
+  const L=readOpts(),started=L.filter(optStarted),single=!low&&$("f_single").checked;
+  const three=!low&&!single&&(lowLimit()===0||total!=null);
+  L.forEach(o=>{
+    if(!(optStarted(o)||three||(o.i===0&&!started.length)))return;
+    const msg=!optStarted(o)&&three?"Add 3 shops, or tick “only one supplier”.":"Fill in the boxes in red.",num=v=>v!==""&&+v>=0;
+    if(!o.where)bad("o"+o.i+"_where",msg);
+    if(!num(o.price))bad("o"+o.i+"_price",msg);
+    if(!num(o.days))bad("o"+o.i+"_days",msg);
+    if(o.link&&!safeUrl(o.link))bad("o"+o.i+"_link","The link must start with https://");
+  });
+  if(single&&!val("f_singlewhy"))bad("f_singlewhy");
+  const ck=document.querySelector('input[name="rec"]:checked');
+  if(started.length>1&&!(ck&&started.some(o=>o.i===+ck.value)))started.forEach(o=>bad("rec"+o.i,"Tick the one you recommend."));
+  else if(started.length===1&&ck&&started[0].i!==+ck.value)bad("rec"+ck.value,"Tick the one you recommend.");
+  if(!low)need("f_recwhy");
+  need("f_by");email();
+  return out;
+}
+let tried=false;
+/* After the first Save, the red marks update while the person types */
+function recheck(){if(!tried)return;const list=checkForm();clearMarks($("dlg"));list.forEach(x=>mark(x[0],x[1]));$("err").textContent=list.length?"Please fill in the boxes marked in red.":""}
+$("dlg").addEventListener("input",recheck);$("dlg").addEventListener("change",recheck);
+["rdlg","ldlg","sdlg"].forEach(d=>$(d).addEventListener("input",e=>{
+  const f=e.target;if(!f.classList.contains("invalid"))return;
+  f.classList.remove("invalid");f.removeAttribute("aria-invalid");
+  const a=f.parentElement.classList.contains("row")?f.parentElement:f;
+  if(!a.querySelector(".invalid")&&a.nextElementSibling&&a.nextElementSibling.classList.contains("ferr"))a.nextElementSibling.remove();
+}));
 /* ===== reject dialog ===== */
-function openReject(r){rejId=r.id;$("rwho").textContent=r.item+" · "+fmt(r.total);$("r_reason").value="";$("rerr").textContent="";$("rdlg").showModal()}
-$("rsave").onclick=()=>{const why=$("r_reason").value.trim();if(!why){$("rerr").textContent="Please write a reason.";return}decide(rejId,"Rejected",why,false);$("rdlg").close()};
+function openReject(r){rejId=r.id;$("rwho").textContent=r.item+" · "+fmt(r.total);$("r_reason").value="";$("rerr").textContent="";clearMarks($("rdlg"));$("rdlg").showModal()}
+$("rsave").onclick=()=>{const why=$("r_reason").value.trim();if(!why){showBad($("rdlg"),[["r_reason","Please write a reason."]]);return}decide(rejId,"Rejected",why,false);$("rdlg").close()};
 $("rcancel").onclick=()=>$("rdlg").close();
 /* ===== entry form ===== */
 const FV=id=>$(id).value.trim();
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return""}};
 const DEFDAYS=[["shopee",5,"online"],["lazada",5,"online"],["pinduoduo",30,"online"],["pdd",30,"online"],["mr diy",0,"store"],["mrdiy",0,"store"]];
-const readOpts=()=>[0,1,2].map(i=>{const g=k=>$("o"+i+"_"+k).value.trim();return{i:i,type:g("type"),where:g("where"),link:g("link"),price:g("price"),ship:g("ship"),days:g("days"),note:g("note")}});
-const optStarted=o=>!!(o.where||o.link||o.price||o.days||o.note);
+const opPics=["","",""];
+function showPic(i){const u=opPics[i];$("o"+i+"_pp").hidden=!u;if(u)$("o"+i+"_img").src=u;else $("o"+i+"_img").removeAttribute("src")}
+const readOpts=()=>[0,1,2].map(i=>{const g=k=>$("o"+i+"_"+k).value.trim();return{i:i,pic:opPics[i],type:g("type"),where:g("where"),link:g("link"),price:g("price"),ship:g("ship"),days:g("days"),note:g("note")}});
+const optStarted=o=>!!(o.where||o.link||o.price||o.days||o.note||o.pic);
 const optDone=o=>o.where&&o.price!==""&&!isNaN(+o.price)&&+o.price>=0&&o.days!==""&&!isNaN(+o.days)&&+o.days>=0;
-const optNum=o=>({i:o.i,type:o.type,where:o.where,link:o.link,price:+o.price,ship:+o.ship||0,days:+o.days,note:o.note});
+const optNum=o=>({i:o.i,type:o.type,where:o.where,link:o.link,price:+o.price,ship:+o.ship||0,days:+o.days,note:o.note,pic:o.pic||""});
 function updUtype(){if(tab==="Claim")return;const u=$("f_utype").value;$("w_month").hidden=u!=="monthly";$("w_per").hidden=u!=="periodic"}
 /* Urgency depends only on the Date of Usage */
 function updUrg(){
@@ -239,22 +308,42 @@ function updUrg(){
   if(n!=null){b.className="flag pf "+(u?"warn":"ok");b.appendChild(ic(u?"alert":"circlecheck"));b.appendChild(document.createTextNode(u?"Needed in "+n+" day(s): URGENT (limit "+lim+" days). Please give a short reason.":"Needed in "+n+" day(s): not urgent. Plan early and choose the cheapest option."))}
   $("w_urg").hidden=!u;
 }
-function updSingle(){if(tab==="Claim")return;$("w_single").hidden=!$("f_single").checked}
+let showAll=false;
+function pickedTotal(){
+  const L=readOpts(),rr=document.querySelector('input[name="rec"]:checked'),has=o=>o&&o.price!==""&&+o.price>=0;
+  const o=rr&&has(L[+rr.value])?L[+rr.value]:L.find(has);
+  return o?(parseInt($("f_qty").value)||1)*+o.price+(+o.ship||0):null;
+}
+function updShops(){
+  if(tab==="Claim")return;
+  const lim=lowLimit(),t=pickedTotal(),low=isLow(t),need3=lim===0||(t!=null&&!low),L=readOpts(),once=$("f_utype").value==="once";
+  [1,2].forEach(i=>$("opt"+i).hidden=!(need3||showAll||optStarted(L[i])));
+  $("moreopt").hidden=!($("opt1").hidden||$("opt2").hidden);
+  $("l_single").hidden=!need3;$("w_single").hidden=!need3||!$("f_single").checked;
+  $("w_why").hidden=low;
+  $("shopinfo").textContent=low?"Under "+fmt(lim)+": 1 shop is enough. Stock questions are optional.":need3?"Please compare 3 shops or platforms.":"Type the price. Under "+fmt(lim)+" needs only 1 shop.";
+  const lab=(id,text,opt)=>$(id).textContent=text+(opt?" (optional)":" *");
+  lab("l_stock","Current stock quantity",low||once);lab("l_month","How many are used per month?",low);
+  lab("l_pqty","Quantity used each time",low);lab("l_pmon","Used every how many months?",low);
+}
+$("moreopt").onclick=()=>{showAll=true;updShops()};
+function updSingle(){updShops()}
 function draftEntry(){
   const rr=document.querySelector('input[name="rec"]:checked'),n=daysUntil($("f_use").value);
   return{qty:parseInt($("f_qty").value)||1,need:$("f_use").value,date:today(),urgent:n!=null&&n<=urgentDays(),
-    opts:readOpts().filter(optDone).map(optNum),rec:rr?+rr.value:null,recWhy:FV("f_recwhy")};
+    opts:readOpts().filter(optDone).map(optNum),rec:rr?+rr.value:(readOpts().filter(optDone).length===1?readOpts().filter(optDone)[0].i:null),recWhy:FV("f_recwhy")};
 }
 function updPrev(){
+  updShops();
   if(tab==="Claim"){const n=(parseInt($("f_qty").value)||0)*(parseFloat($("f_price").value)||0);$("f_tot").textContent=n?"Total: "+fmt(n):"";return}
   const d=draftEntry(),box=$("o_prev");box.textContent="";
-  if(d.opts.length>=2)box.appendChild(compareTable(d));else box.appendChild(el("p","m","Fill in at least two options to see the comparison table."));
+  if(d.opts.length>=2)box.appendChild(compareTable(d));else if(!isLow(pickedTotal()))box.appendChild(el("p","m","Fill in at least two options to see the comparison table."));
   const c=d.opts.find(o=>o.i===d.rec);
   $("f_tot").textContent=c?"Total for your pick: "+fmt(d.qty*c.price+c.ship)+" ("+d.qty+" × "+fmt(c.price)+(c.ship?" + "+fmt(c.ship)+" delivery":"")+")":"";
 }
 ["f_qty","f_price","f_use","f_recwhy"].forEach(i=>$(i).addEventListener("input",()=>{updUrg();updPrev()}));
 $("w_opts").addEventListener("input",updPrev);$("w_opts").addEventListener("change",updPrev);
-$("f_utype").onchange=updUtype;$("f_single").onchange=updSingle;
+$("f_utype").onchange=()=>{updUtype();updShops()};$("f_single").onchange=updSingle;
 [0,1,2].forEach(i=>$("o"+i+"_where").addEventListener("input",()=>{
   const v=$("o"+i+"_where").value.toLowerCase(),m=DEFDAYS.find(x=>v.includes(x[0]));
   if(m){$("o"+i+"_type").value=m[2];if($("o"+i+"_days").value==="")$("o"+i+"_days").value=m[1]}
@@ -262,7 +351,8 @@ $("f_utype").onchange=updUtype;$("f_single").onchange=updSingle;
 function fillOpts(r){
   [0,1,2].forEach(i=>{const o=((r&&r.opts)||[]).find(x=>x.i===i)||{};
     $("o"+i+"_type").value=o.type||"online";$("o"+i+"_where").value=o.where||"";$("o"+i+"_link").value=o.link||"";
-    $("o"+i+"_price").value=o.price!=null?o.price:"";$("o"+i+"_ship").value=o.ship||"";$("o"+i+"_days").value=o.days!=null?o.days:"";$("o"+i+"_note").value=o.note||""});
+    $("o"+i+"_price").value=o.price!=null?o.price:"";$("o"+i+"_ship").value=o.ship||"";$("o"+i+"_days").value=o.days!=null?o.days:"";$("o"+i+"_note").value=o.note||"";
+    opPics[i]=o.pic||(r&&r.pic&&r.rec===i?r.pic:"");$("o"+i+"_pic").value="";showPic(i)});
   document.querySelectorAll('input[name="rec"]').forEach(x=>x.checked=!!r&&r.rec===+x.value);
 }
 /* Opens a new form, an edit, a reorder, or a resubmit (edit of a rejected entry by its requester) */
@@ -284,7 +374,7 @@ function openForm(r,mode){
   $("f_purpose").value=r?r.purpose||"":"";$("f_use").value=keep?r.need||"":"";$("f_brand").value=r?r.brand||"":"";
   $("f_urgwhy").value=r?r.urgWhy||"":"";$("f_specs").value=r?r.specs||"":"";
   $("f_single").checked=!!(r&&r.single);$("f_singlewhy").value=r?r.singleWhy||"":"";$("f_recwhy").value=r?r.recWhy||"":"";
-  fillOpts(P?r:null);
+  fillOpts(P?r:null);showAll=false;
   $("f_cat").value=r?r.cat:"Office";
   $("f_date").value=keep&&!(rj&&P)?(r.date||""):today();
   $("f_by").value=r?r.by||"":LS("pch_name");$("f_email").value=r?r.email||"":LS("pch_email");
@@ -292,7 +382,7 @@ function openForm(r,mode){
   $("f_pic").value="";$("f_rec").value="";$("err").textContent="";
   $("prev").hidden=!pic;if(pic)$("prev").src=pic;
   $("rprev").hidden=!rec;if(rec)$("rprev").src=rec;
-  updUtype();updUrg();updSingle();updPrev();$("dlg").showModal();
+  tried=false;clearMarks($("dlg"));updUtype();updUrg();updSingle();updPrev();$("dlg").showModal();
   if(re&&P)toast("Please re-check the prices and delivery time of each option.");
 }
 function shrink(f,max,q,cb){
@@ -303,43 +393,39 @@ function shrink(f,max,q,cb){
   rd.readAsDataURL(f);
 }
 $("f_pic").onchange=function(){if(this.files[0])shrink(this.files[0],420,.65,u=>{pic=u;$("prev").src=u;$("prev").hidden=false})};
+[0,1,2].forEach(i=>{
+  $("o"+i+"_pic").onchange=function(){if(this.files[0])shrink(this.files[0],420,.6,u=>{opPics[i]=u;showPic(i);updPrev();recheck()})};
+  $("o"+i+"_rm").onclick=()=>{opPics[i]="";$("o"+i+"_pic").value="";showPic(i);updPrev();recheck()};
+  $("o"+i+"_img").onclick=()=>zoom(opPics[i]);
+});
+function zoom(u){$("big").src=u;$("imgd").showModal()}
 $("f_rec").onchange=function(){if(this.files[0])shrink(this.files[0],900,.6,u=>{rec=u;$("rprev").src=u;$("rprev").hidden=false})};
 $("save").onclick=()=>{
   const P=tab!=="Claim",e=m=>{$("err").textContent=m};
   const item=FV("f_item"),qty=parseInt($("f_qty").value),by=FV("f_by"),email=FV("f_email");
-  if(!item||!(qty>=1)||!by)return e((P?"Product name":"Item")+", quantity and Requested by are required.");
-  if(email&&!/^\S+@\S+\.\S+$/.test(email))return e("Enter a valid email address or leave it empty.");
+  const problems=checkForm();tried=true;
+  if(problems.length){showBad($("dlg"),problems);return e("Please fill in the boxes marked in red.")}
+  clearMarks($("dlg"));e("");
   let d;
   if(P){
     const stock=parseFloat($("f_stock").value),use=$("f_use").value,utype=$("f_utype").value,purpose=FV("f_purpose");
-    if(isNaN(stock)||stock<0)return e("Existing stock quantity is required (type 0 if you have none).");
-    let monthly=0,pqty=null,pmon=null;
-    if(utype==="monthly"){monthly=parseFloat($("f_month").value);if(isNaN(monthly)||monthly<0)return e("Monthly consume quantity is required.")}
-    if(utype==="periodic"){pqty=parseFloat($("f_pqty").value);pmon=parseFloat($("f_pmon").value);if(!(pqty>0)||!(pmon>=1))return e("Enter the quantity used each time and how many months between uses.");monthly=Math.round(pqty/pmon*100)/100}
-    if(!purpose)return e("Purpose is required.");
-    if(!use)return e("Date of usage is required.");
+    const low=isLow(pickedTotal()),num=id=>$(id).value===""?null:parseFloat($(id).value);
+    let monthly=null,pqty=null,pmon=null;
+    if(utype==="once")monthly=0;
+    if(utype==="monthly")monthly=num("f_month");
+    if(utype==="periodic"){pqty=num("f_pqty");pmon=num("f_pmon");if(pqty!==null&&pmon!==null)monthly=Math.round(pqty/pmon*100)/100}
     const n=daysUntil(use),urgent=n!=null&&n<=urgentDays();
-    const old=editId&&rows.find(x=>x.id===editId);
-    if(n<0&&(!old||old.state==="Rejected"||old.need!==use))return e("Date of usage is in the past. Pick today or a later date.");
-    if(urgent&&!FV("f_urgwhy"))return e("This request is urgent. Please write a short reason.");
-    const single=$("f_single").checked,started=readOpts().filter(optStarted);
-    for(const o of started){if(!optDone(o))return e("Option "+LET[o.i]+" is incomplete: it needs a platform or store, a price and the number of days.");if(o.link&&!safeUrl(o.link))return e("Option "+LET[o.i]+": the link must start with https://")}
-    if(started.length<(single?1:3))return e("Please give at least 3 options from different shops or platforms. If only one supplier exists, tick the box and explain.");
-    if(single&&!FV("f_singlewhy"))return e("Please explain why there is only one supplier.");
-    const rr=document.querySelector('input[name="rec"]:checked');
-    if(!rr||!started.some(o=>o.i===+rr.value))return e("Tick the option you recommend.");
-    if(!FV("f_recwhy"))return e("Please say in one line why you chose that option.");
+    const single=!low&&$("f_single").checked,started=readOpts().filter(optStarted);
+    const rr=document.querySelector('input[name="rec"]:checked')||{value:started[0].i};
     const opts=started.map(optNum),ch=opts.find(o=>o.i===+rr.value);
-    d={item:item,qty:qty,price:ch.price,ship:ch.ship,link:ch.link,cat:$("f_cat").value,urgent:urgent,date:$("f_date").value,by:by,email:email,note:"",pic:pic,receipt:"",
-      stock:stock,utype:utype,monthly:monthly,pqty:pqty,pmon:pmon,purpose:purpose,need:use,brand:FV("f_brand"),specs:FV("f_specs"),
+    d={item:item,qty:qty,price:ch.price,ship:ch.ship,link:ch.link,cat:$("f_cat").value,urgent:urgent,date:$("f_date").value,by:by,email:email,note:"",pic:"",receipt:"",
+      stock:isNaN(stock)?null:stock,utype:utype,monthly:monthly,pqty:pqty,pmon:pmon,purpose:purpose,need:use,brand:FV("f_brand"),specs:FV("f_specs"),
       urgWhy:urgent?FV("f_urgwhy"):"",opts:opts,rec:+rr.value,recWhy:FV("f_recwhy"),single:single,singleWhy:single?FV("f_singlewhy"):""};
   }else{
     const price=parseFloat($("f_price").value),link=FV("f_link");
-    if(isNaN(price)||price<0)return e("A valid unit price is required.");
-    if(link&&!safeUrl(link))return e("Link must start with https://");
     d={item:item,qty:qty,price:price,cat:$("f_cat").value,urgent:false,date:$("f_date").value,by:by,email:email,link:link,note:FV("f_note"),pic:pic,receipt:rec};
   }
-  if(JSON.stringify(d).length>235000)return e("Images are too big. Remove one and try again.");
+  if(JSON.stringify(d).length>400000)return e("Images are too big. Remove one and try again.");
   if(!editId){
     const k=item.toLowerCase(),lk=(d.link||"").toLowerCase();
     const dup=raw.find(r=>Date.now()-new Date(r.date||r.created).getTime()<30*864e5&&((r.item||"").trim().toLowerCase()===k||(lk&&(r.link||"").trim().toLowerCase()===lk)));
@@ -367,7 +453,9 @@ const APPG=["Press Needs review (oldest first).","Open the request. Approve, Rej
 const LET="ABC";
 function daysUntil(s){if(!s)return null;const a=new Date(s+"T00:00:00"),b=new Date();b.setHours(0,0,0,0);return Math.round((a-b)/864e5)}
 function urgentDays(){let n=NaN;try{n=parseInt((JSON.parse(localStorage.getItem("pch_conf")||"{}")).urgentDays)}catch(e){}return n>=0?n:SEED.urgentDays}
-function usageText(r){return r.utype==="once"?"One-time need":r.utype==="periodic"?r.pqty+" every "+r.pmon+" month(s)":(r.monthly!=null?r.monthly+" per month":"")}
+function lowLimit(){let n=NaN;try{n=parseFloat((JSON.parse(localStorage.getItem("pch_conf")||"{}")).lowLimit)}catch(e){}return n>=0?n:SEED.lowLimit}
+const isLow=total=>total!=null&&total<lowLimit();
+function usageText(r){return r.utype==="once"?"One-time need":r.utype==="periodic"?(r.pqty?r.pqty+" every "+r.pmon+" month(s)":""):(r.monthly!=null?r.monthly+" per month":"")}
 function chosenOpt(r){const L=r.opts||[];return L.find(o=>o.i===r.rec)||L[0]}
 function needFlags(r){
   const f=[];if(r.type!=="Procurement"||r.stock==null)return f;
@@ -377,6 +465,7 @@ function needFlags(r){
     if(s>=q)f.push(["warn","Existing stock ("+s+") already covers the quantity ordered ("+q+")."]);
     return f;
   }
+  if(r.monthly==null)return f;
   const m=Number(r.monthly)||0;
   if(m<=0){f.push(["warn","No usage recorded. Check why this is needed."]);return f}
   const now=s/m,after=(s+q)/m;
@@ -385,11 +474,11 @@ function needFlags(r){
   return f;
 }
 function factsBox(r){
-  const b=el("div","facts"),add=(k,v,wide)=>{if(v===""||v==null)return;const d=el("div",wide?"w":"");d.appendChild(el("small",null,k));d.appendChild(el("span",null,String(v)));b.appendChild(d)};
-  add("Existing stock",r.stock);add("Usage",usageText(r));add("Order qty",r.qty);add("Date of usage",r.need);add("Preferred brand",r.brand);
+  const b=el("div","facts"),add=(k,v,wide)=>{if(v===""||v==null)return;const d=el("div",wide?"w":"");d.appendChild(el("small",null,k));d.appendChild(keep(el("span",null,String(v))));b.appendChild(d)};
+  add("Current stock",r.stock);add("Usage",tr(usageText(r)));add("Order qty",r.qty);add("Date of usage",r.need);add("Preferred brand",r.brand);
   add("Purpose",r.purpose,1);if(r.urgent)add("Why urgent",r.urgWhy,1);add("Why this option",r.recWhy,1);add("Other specs",r.specs,1);
   if(r.prevReason&&r.state==="Pending")add("Resubmitted. Rejected before because",r.prevReason,1);
-  if(r.single)add("Only one supplier",r.singleWhy||"Yes",1);
+  if(r.single)add("Only one supplier",r.singleWhy||tr("Yes"),1);
   needFlags(r).forEach(f=>{const d=el("div","flag "+f[0]);d.appendChild(ic(f[0]==="ok"?"circlecheck":f[0]==="info"?"note":"alert"));d.appendChild(document.createTextNode(f[1]));b.appendChild(d)});
   return b;
 }
@@ -424,14 +513,15 @@ function compareTable(r){
   t.appendChild(hr);
   const row=(label,fn,cls)=>{const tr=document.createElement("tr");tr.appendChild(el("th","rl",label));
     L.forEach(o=>{const td=document.createElement("td"),v=fn(o);if(v!=null&&typeof v==="object")td.appendChild(v);else td.textContent=v==null?"":String(v);const c=cls?cls(o):"";if(c)td.className=c;tr.appendChild(td)});t.appendChild(tr)};
-  row("Where",o=>ib("span","wh",o.type==="store"?"store":"globe",o.where));
+  row("Where",o=>keep(ib("span","wh",o.type==="store"?"store":"globe",o.where)));
+  if(L.some(o=>o.pic))row("Picture",o=>{if(!o.pic)return"-";const im=el("img","opth");im.src=o.pic;im.alt="";im.onclick=()=>zoom(o.pic);return im});
   row("Price × qty",o=>fmt(o.price)+" × "+(r.qty||1));
   row("Delivery / travel",o=>fmt(o.ship||0));
   const top=Math.max.apply(null,L.map(o=>o.total))||1;
   row("Total",o=>{const w=el("div");w.appendChild(el("div",null,fmt(o.total)));const bar=el("div","cbar");bar.style.width=Math.max(4,o.total/top*100)+"%";w.appendChild(bar);return w},o=>"tot"+(o.i===P.cheapest.i?" best":""));
   row("Arrives in",o=>Number(o.days)===0?"Same day":o.days+" day(s)",o=>o.i===P.fastest.i?"fast":"");
   if(r.need)row("In time for "+r.need+"?",o=>o.inTime?"Yes":"No, too late",o=>o.inTime?"":"late");
-  row("Notes",o=>o.note||"-");
+  row("Notes",o=>keep(el("span",null,o.note||"-")));
   row("Link",o=>{const u=safeUrl(o.link);if(!u)return"-";const a=ib("a","lk","external","Open");a.href=u;a.target="_blank";a.rel="noopener noreferrer";return a});
   tw.appendChild(t);wrap.appendChild(tw);
   const sm=el("div","osum"),add=(k,txt,i0)=>{const d=el("div","flag "+k);d.appendChild(ic(i0));d.appendChild(document.createTextNode(txt));sm.appendChild(d)};
@@ -450,20 +540,25 @@ let setupFirst=false;
 function openSettings(first){
   setupFirst=!!first;const A=loadAppr(),m=mailCfg();
   [0,1].forEach(i=>{const a=A[i]||{};$("a"+i+"_name").value=a.name||"";$("a"+i+"_email").value=a.email||"";$("a"+i+"_pin").value=a.pin||""});
-  $("m_urgent").value=urgentDays();$("m_service").value=m.service||"";$("m_template").value=m.template||"";$("m_key").value=m.key||"";$("m_site").value=m.siteUrl||"";
-  $("sdt").textContent=first?"Set up the two approvers":"Settings";$("serr").textContent="";$("sdlg").showModal();
+  $("m_urgent").value=urgentDays();$("m_limit").value=lowLimit();$("m_service").value=m.service||"";$("m_template").value=m.template||"";$("m_key").value=m.key||"";$("m_site").value=m.siteUrl||"";
+  $("sdt").textContent=first?"Set up the two approvers":"Settings";$("serr").textContent="";clearMarks($("sdlg"));$("sdlg").showModal();
 }
 function readSettings(){
   const A=[0,1].map(i=>({name:FV("a"+i+"_name"),email:FV("a"+i+"_email"),pin:$("a"+i+"_pin").value.trim()}));
-  return{A:A,M:{service:FV("m_service"),template:FV("m_template"),key:FV("m_key"),siteUrl:FV("m_site")},U:parseInt($("m_urgent").value)};
+  return{A:A,M:{service:FV("m_service"),template:FV("m_template"),key:FV("m_key"),siteUrl:FV("m_site")},U:parseInt($("m_urgent").value),L:parseFloat($("m_limit").value)};
 }
 $("ssave").onclick=()=>{
   const x=readSettings(),A=x.A,e=m=>{$("serr").textContent=m};
-  if(A.some(a=>!a.name))return e("Both approvers need a name.");
-  if(A[0].name.toLowerCase()===A[1].name.toLowerCase())return e("The two approvers must be different people.");
-  if(A.some(a=>a.pin.length<4))return e("Each PIN needs at least 4 characters.");
-  if(A.some(a=>a.email&&!/^\S+@\S+\.\S+$/.test(a.email)))return e("Check the email addresses.");
-  try{localStorage.setItem("pch_appr",JSON.stringify(A));localStorage.setItem("pch_mail",JSON.stringify(x.M));if(x.U>=0)localStorage.setItem("pch_conf",JSON.stringify({urgentDays:x.U}))}catch(err){return e("Could not save in this browser.")}
+  const bad=[];
+  A.forEach((a,i)=>{
+    if(!a.name)bad.push(["a"+i+"_name","This is required."]);
+    else if(i===1&&a.name.toLowerCase()===A[0].name.toLowerCase())bad.push(["a1_name","Choose a different name."]);
+    if(a.email&&!MAIL.test(a.email))bad.push(["a"+i+"_email","Check this email."]);
+    if(a.pin.length<4)bad.push(["a"+i+"_pin","At least 4 characters."]);
+  });
+  showBad($("sdlg"),bad);
+  if(bad.length)return e("Please fill in the boxes marked in red.");
+  try{localStorage.setItem("pch_appr",JSON.stringify(A));localStorage.setItem("pch_mail",JSON.stringify(x.M));localStorage.setItem("pch_conf",JSON.stringify({urgentDays:x.U>=0?x.U:urgentDays(),lowLimit:x.L>=0?x.L:lowLimit()}))}catch(err){return e("Could not save in this browser.")}
   if(approver){const a=approvers()[approver.i];if(a)approver=Object.assign({i:approver.i},a)}
   $("sdlg").close();setRole();render();toast("Settings saved");
   if(setupFirst)openLogin();
@@ -478,12 +573,12 @@ $("scancel").onclick=()=>$("sdlg").close();
 $("settings").onclick=()=>openSettings(false);
 function openLogin(){
   const s=$("l_who");s.textContent="";
-  approvers().forEach((a,i)=>{const o=el("option",null,a.name);o.value=i;s.appendChild(o)});
-  $("l_pin").value="";$("lerr").textContent="";$("ldlg").showModal();$("l_pin").focus();
+  approvers().forEach((a,i)=>{const o=keep(el("option",null,a.name));o.value=i;s.appendChild(o)});
+  $("l_pin").value="";$("lerr").textContent="";clearMarks($("ldlg"));$("ldlg").showModal();$("l_pin").focus();
 }
 $("lgo").onclick=()=>{
   const A=approvers(),i=+$("l_who").value,a=A[i];
-  if(!a||$("l_pin").value!==a.pin){$("lerr").textContent="Wrong PIN.";return}
+  if(!a||$("l_pin").value!==a.pin){showBad($("ldlg"),[["l_pin","Wrong PIN."]]);return}
   approver=Object.assign({i:i},a);isChecker=true;try{sessionStorage.setItem("pch_in",String(i))}catch(e){}
   $("ldlg").close();setRole();render();toast("Welcome, "+a.name);
 };
@@ -494,9 +589,9 @@ function logout(){approver=null;isChecker=false;try{sessionStorage.removeItem("p
 let apId=null;
 function openApprove(r){
   apId=r.id;const sm=$("v_sum");sm.textContent="";
-  sm.appendChild(el("div","t",r.item));
+  sm.appendChild(keep(el("div","t",r.item)));
   sm.appendChild(el("div","m",fmt(r.total)+" ("+r.qty+" × "+fmt(r.price)+") · requested by "+r.by));
-  if(r.type==="Procurement"&&r.stock!=null)sm.appendChild(factsBox(r));
+  if(r.type==="Procurement"&&r.purpose)sm.appendChild(factsBox(r));
   if(r.opts&&r.opts.length)sm.appendChild(compareTable(r));
   const w=overMsg(r);if(w){const d=el("div","flag warn");d.appendChild(ic("alert"));d.appendChild(document.createTextNode(w));sm.appendChild(d)}
   $("v_msg").value="";$("vdlg").showModal();
@@ -562,9 +657,9 @@ const GP=[
   w:()=>'<div class="wf">'+TABSW(1)+'<div class="w-bar"><span class="w-in">Search…</span><span class="w-btn">+ Add procurement'+PN(2)+'</span></div>'+CARDW(null,3)+'</div>',
   l:["Open the Procurement tab.","Press Add procurement.","Your request appears here with its status."]},
  {k:"The form",t:"Fill in the form",s:"Fields marked * are needed.",
-  w:()=>'<div class="wf">'+FLD("Product name *","A4 paper",1)+'<div class="w-r">'+FLD("Stock now *","2",2)+FLD("How used *","Every month")+'</div>'+FLD("Purpose *","Printing for the admin team",3)+'<div class="w-r">'+FLD("Order qty *","4")+FLD("Date of usage *","20 Dec",4)+'</div></div>',
+  w:()=>'<div class="wf">'+FLD("Product name *","A4 paper",1)+'<div class="w-r">'+FLD("Current stock *","2",2)+FLD("How used *","Every month")+'</div>'+FLD("Purpose *","Printing for the admin team",3)+'<div class="w-r">'+FLD("Order qty *","4")+FLD("Date of usage *","20 Dec",4)+'</div></div>',
   l:["What you need.","What you have now, and how much you use.","What it is for, and which team.","The day you need it."]},
- {k:"3 options",t:"Give 3 options",s:"From different shops or platforms.",
+ {k:"3 options",t:"Compare shops",s:"Under RM "+lowLimit()+": 1 shop is enough. Otherwise give 3.",
   w:()=>'<div class="wf">'+OPTW(1,"A","Mr DIY (local store)","RM 62 + RM 3 delivery · same day",1,2)+OPTW(0,"B","Shopee","RM 58 + RM 6 delivery · 4 days")+OPTW(0,"C","Pinduoduo","RM 44 + RM 4.50 delivery · 30 days")+FLD("Why this option? *","Cheapest that arrives in time",3)+'</div>',
   l:["Tick the one you recommend.","For each: shop, price, delivery cost, days to arrive. Paste the link if online.","One line why. Only one supplier? Tick that box and explain."]},
  {k:"Urgent?",t:"Urgent or not",s:"The date of usage decides. You do not choose.",
@@ -595,7 +690,7 @@ const BT=[
  ["table","Compare options","Shows all options side by side with the best one marked.","On the request card."],
  ["comment","Comment","Opens the chat about a request. The number is how many messages.","On the request card."],
  ["pencil","Edit","Changes your request while it is still Pending.","On the request card."],
- ["trash","Delete","Removes your request while it is still Pending.","On the request card."],
+ ["trash","Delete","Removes your request while it is still Pending. Approvers can delete any entry.","On the request card."],
  ["repeat","Resubmit","Opens a rejected request with your old answers. Change what is needed and Save.","On a Rejected card."],
  ["repeat","Reorder","Copies an earlier request as a new one.","On approved or purchased cards."],
  ["external","Open link","Opens the product page in a new tab.","On the request card."],
@@ -647,24 +742,8 @@ $("gdlg").addEventListener("keydown",e=>{if(e.key==="ArrowRight"&&!$("gnext").di
 function setRole(){
   document.body.classList.toggle("approver",isChecker);
   $("role").textContent=isChecker?"Approver desk · "+approver.name+": review, approve or reject requests.":"You can add requests and comments. Only the two approvers can approve (use Approver login).";
-  ["bset","exp","rv","bkp","rst","settings"].forEach(i=>$(i).hidden=!isChecker);
+  ["bset","exp","rv","bkp","rst","wipe","settings"].forEach(i=>$(i).hidden=!isChecker);
   isChecker?setBtn("login","logout","Log out"):setBtn("login","lock","Approver login");
-}
-function loadSample(){
-  const m=curMon(),d=n=>m+"-"+String(n).padStart(2,"0"),now=Date.now(),use=n=>{const x=new Date();x.setDate(x.getDate()+n);return iso(x)};
-  const base=(i,type,item,qty,price,cat,by,day)=>({id:"s"+i,type:type,item:item,qty:qty,price:price,cat:cat,by:by,date:d(day),urgent:false,link:"",note:"",pic:"",receipt:"",email:"",uid:myId,created:now-i*1000});
-  const P=(i,item,qty,cat,by,day,o)=>Object.assign(base(i,"Procurement",item,qty,0,cat,by,day),{utype:"monthly"},o);
-  const O=(i,type,where,price,ship,days,note,link)=>({i:i,type:type,where:where,price:price,ship:ship,days:days,note:note||"",link:link||""});
-  raw=[P(1,"A4 paper (box of 5 reams)",4,"Office","Aisyah",3,{stock:2,monthly:6,purpose:"Daily printing for the admin team",need:use(7),urgent:true,urgWhy:"Printer paper runs out this week",brand:"Double A",specs:"80gsm, white",rec:1,recWhy:"Cheapest option that arrives in time",
-      opts:[O(0,"store","Mr DIY Alor Gajah",62,3,0,"In stock, checked on shelf"),O(1,"online","Shopee",58,6,4,"Official store, 4.8 stars","https://example.com/a4"),O(2,"online","Pinduoduo (PDD)",44,4.5,30,"Cheapest but slow")]}),
-    P(2,"Wireless mouse",3,"IT","Daniel",5,{stock:0,monthly:1,purpose:"Replace broken mice for the design team",need:use(40),brand:"Logitech",specs:"",rec:2,recWhy:"Not urgent, cheapest",
-      opts:[O(0,"online","Shopee",45,5,5,"Logitech official"),O(1,"store","Mr DIY Melaka",49,6,0,"In stock"),O(2,"online","Pinduoduo (PDD)",32,4,30,"Generic brand, cheaper")]}),
-    P(3,"Cleaning event supplies",1,"Maintenance","Mei Ling",8,{stock:0,utype:"once",monthly:0,purpose:"Annual office cleaning day",need:use(30),brand:"",specs:"Gloves, bags, disinfectant",rec:0,recWhy:"One shop has everything",single:true,singleWhy:"Local store has all items in one trip",
-      opts:[O(0,"store","Mr DIY Alor Gajah",120,0,0,"All items in stock")]}),
-    base(4,"Claim","Grab to client meeting",1,38.5,"Travel","Hafiz",4),base(5,"Claim","Team lunch",1,186,"Food","Aisyah",6),base(6,"Claim","Parking fees",1,24,"Travel","Daniel",9)];
-  raw.forEach(x=>{if(x.opts){const c=chosenOpt(x);x.price=c.price;x.ship=c.ship;x.link=c.link||""}});
-  decs={s1:{status:"Approved",reason:"",paid:true,ap:"Sample approver"},s3:{status:"Rejected",reason:"Please split into two smaller requests.",paid:false,ap:"Sample approver"},s4:{status:"Approved",reason:"",paid:false,ap:"Sample approver"},s5:{status:"Approved",reason:"",paid:true,ap:"Sample approver"}};
-  cmts={};notes=[];recompute();render();toast("Sample data loaded");
 }
 const THEMES=["auto","light","dark"];let theme="auto";
 function applyTheme(t){const r=document.documentElement;t==="auto"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",t);setBtn("theme",({auto:"contrast",light:"sun",dark:"moon"})[t],({auto:"Auto",light:"Light",dark:"Dark"})[t])}
@@ -678,6 +757,480 @@ document.addEventListener("keydown",e=>{
   if(e.key==="/"){e.preventDefault();$("q").focus()}
   else if(e.key==="n"||e.key==="N"){e.preventDefault();openForm(null)}
 });
+
+/* ===== language: English / Bahasa Melayu ===== */
+const MS=new Map(`Procurement & Claims Hub|Hab Pembelian & Tuntutan
+Every request in one place: item, price, photo and a link to check.|Semua permohonan di satu tempat: barang, harga, gambar dan pautan.
+You can add requests and comments. Only the two approvers can approve (use Approver login).|Anda boleh buat permohonan dan komen. Hanya dua pelulus boleh meluluskan (guna Log masuk pelulus).
+Approver login|Log masuk pelulus
+Log out|Log keluar
+Settings|Tetapan
+Updates|Kemas kini
+Auto|Auto
+Light|Cerah
+Dark|Gelap
+Switch theme|Tukar tema
+How to use this site|Cara guna laman ini
+Procurement|Pembelian
+Claims|Tuntutan bayaran
+Overview|Ringkasan
+Total|Jumlah
+Pending|Menunggu
+Approved|Diluluskan
+Approved (awaiting)|Lulus (belum selesai)
+Approved · awaiting purchase|Lulus · belum dibeli
+Approved · awaiting reimbursement|Lulus · belum dibayar
+Purchased|Sudah dibeli
+Reimbursed|Sudah dibayar balik
+Purchased / Reimbursed|Dibeli / Dibayar balik
+Rejected|Ditolak
+Search item, name, note…|Cari barang, nama, nota…
+All status|Semua status
+All categories|Semua kategori
+Sort|Susun
+Urgent / newest|Segera / terbaru
+Oldest first|Paling lama dahulu
+Highest price|Harga tertinggi
+Lowest price|Harga terendah
+Add procurement|Tambah pembelian
+Add claim|Tambah tuntutan
++ Add entry|+ Tambah
+Office|Pejabat
+Travel|Perjalanan
+IT|IT
+Food|Makanan
+Maintenance|Penyelenggaraan
+Other|Lain-lain
+Nothing here yet. Click the Add button to start.|Belum ada apa-apa. Tekan butang Tambah untuk mula.
+No matches.|Tiada padanan.
+Nothing waiting for review|Tiada yang menunggu semakan
+Urgent|Segera
+Possible duplicate|Mungkin berulang
+Open link|Buka pautan
+Receipt|Resit
+Approve|Lulus
+Reject|Tolak
+Edit|Ubah
+Delete|Padam
+Resubmit|Hantar semula
+Reorder|Pesan semula
+Compare options|Banding pilihan
+Completed and locked|Selesai dan dikunci
+Waiting for the requester to resubmit|Menunggu pemohon hantar semula
+Mark purchased|Tanda sudah dibeli
+Mark reimbursed|Tanda sudah dibayar
+Reason for rejection|Sebab ditolak
+Reason for rejection *|Sebab ditolak *
+Select all pending|Pilih semua yang menunggu
+Clear|Kosongkan
+Send|Hantar
+Reply…|Balas…
+Ask a question, e.g. any cheaper option?|Tanya soalan, cth. ada yang lebih murah?
+Requester|Pemohon
+Existing stock|Stok sedia ada
+Usage|Penggunaan
+Order qty|Kuantiti pesanan
+Date of usage|Tarikh diperlukan
+Preferred brand|Jenama pilihan
+Purpose|Tujuan
+Why urgent|Sebab segera
+Why this option|Sebab pilihan ini disyorkan
+Other specs|Spesifikasi lain
+Only one supplier|Hanya satu pembekal
+Resubmitted. Rejected before because|Dihantar semula. Dulu ditolak kerana
+Yes|Ya
+No, too late|Tidak, terlambat
+One-time need|Sekali sahaja
+One-time need: not a regular item. Check the purpose.|Keperluan sekali sahaja, bukan barang biasa. Semak tujuan.
+No usage recorded. Check why this is needed.|Tiada penggunaan direkod. Semak kenapa diperlukan.
+Option A|Pilihan A
+Option B|Pilihan B
+Option C|Pilihan C
+Where|Kedai
+Price × qty|Harga × kuantiti
+Delivery / travel|Penghantaran / perjalanan
+Arrives in|Sampai dalam
+Notes|Nota
+Link|Pautan
+Open|Buka
+Same day|Hari sama
+same day|hari sama
+Requester's pick|Pilihan pemohon
+Best|Terbaik
+2nd|Ke-2
+3rd|Ke-3
+Cheapest|Termurah
+Fastest|Terpantas
+No option arrives before the date of usage.|Tiada pilihan sampai sebelum tarikh diperlukan.
+New procurement request|Permohonan pembelian baru
+New claim|Tuntutan baru
+Edit procurement request|Ubah permohonan pembelian
+Edit claim|Ubah tuntutan
+Resubmit procurement request|Hantar semula permohonan pembelian
+Resubmit claim|Hantar semula tuntutan
+Fields with * are needed. Small orders need only 1 shop. Order early.|Ruang bertanda * wajib diisi. Pesanan kecil hanya perlu 1 kedai. Hantar permohonan lebih awal.
+1. What do you need?|1. Apa yang anda perlukan?
+2. Where to buy?|2. Beli di mana?
+3. About you|3. Maklumat anda
+Product Name *|Nama barang *
+Item *|Barang *
+Order Quantity *|Kuantiti pesanan *
+Quantity *|Kuantiti *
+How many do you have now? *|Berapa yang ada sekarang? *
+How many do you have now? (optional)|Berapa yang ada sekarang? (pilihan)
+How many are used per month? *|Kadar penggunaan sebulan? *
+How many are used per month? (optional)|Kadar penggunaan sebulan? (pilihan)
+Quantity used each time *|Kuantiti setiap kali guna *
+Quantity used each time (optional)|Kuantiti setiap kali guna (pilihan)
+Used every how many months? *|Diguna setiap berapa bulan? *
+Used every how many months? (optional)|Diguna setiap berapa bulan? (pilihan)
+How is it used? *|Bagaimana ia digunakan? *
+Every month|Setiap bulan
+Every few months|Setiap beberapa bulan
+What is it for? *|Tujuan pembelian? *
+What is it for, and which team will use it?|Untuk apa, dan pasukan mana yang guna?
+Unit price (RM) *|Harga seunit (RM) *
+Date of Usage *|Tarikh diperlukan *
+Why is it urgent? *|Kenapa segera? *
+One short reason, so the approver can decide quickly|Satu sebab ringkas supaya pelulus cepat buat keputusan
+Date of expense|Tarikh perbelanjaan
+More details (optional): preferred brand, other specs|Butiran lanjut (pilihan): jenama, spesifikasi
+Preferred Brand|Jenama pilihan
+Other Required Specs|Spesifikasi lain
+Size, colour, model, certificate…|Saiz, warna, model, sijil…
+Tick if you recommend it|Tanda jika anda syorkan
+Platform or store *|Platform atau kedai *
+Online|Dalam talian
+Local store|Kedai setempat
+Unit price RM *|Harga seunit RM *
+Delivery RM|Penghantaran RM
+Days to arrive *|Hari untuk sampai *
+Link (optional for stores)|Pautan (pilihan bagi kedai)
+Note: quality / stock|Nota: kualiti / stok
++ Add another shop|+ Tambah kedai lain
+Only one supplier is available for this item|Hanya ada satu pembekal untuk barang ini
+Why only one supplier?|Kenapa hanya satu pembekal?
+Why this option? *|Sebab pilihan ini disyorkan? *
+One line, e.g. cheapest that arrives in time|Satu ayat, cth. paling murah dan tiba tepat pada masanya
+Please compare 3 shops or platforms.|Sila bandingkan 3 kedai atau platform.
+Fill in at least two options to see the comparison table.|Sila isikan sekurang-kurangnya dua pilihan untuk memaparkan jadual perbandingan.
+Requested By *|Pemohon *
+Your email (for updates)|E-mel anda (untuk kemas kini)
+Note (optional)|Nota (pilihan)
+Category|Kategori
+Link (optional)|Pautan (pilihan)
+Picture (optional)|Gambar (pilihan)
+Receipt photo (optional)|Gambar resit (pilihan)
+Cancel|Batal
+Save|Simpan
+Close|Tutup
+Back|Kembali
+Next|Seterusnya
+Reject entry|Tolak permohonan
+e.g. Price too high, please get a cheaper quote|cth. Harga tinggi, cari yang lebih murah
+Please write a reason.|Sila tulis sebab.
+Approve this request?|Luluskan permohonan ini?
+Message to the requester (optional)|Mesej kepada pemohon (pilihan)
+Only the two approvers can approve or reject.|Hanya dua pelulus boleh lulus atau tolak.
+Approver|Pelulus
+PIN|PIN
+Log in|Log masuk
+Wrong PIN.|PIN salah.
+No updates yet.|Belum ada kemas kini.
+Product name, quantity and Requested by are required.|Nama barang, kuantiti dan nama pemohon wajib diisi.
+Item, quantity and Requested by are required.|Barang, kuantiti dan nama pemohon wajib diisi.
+Enter a valid email address or leave it empty.|Masukkan e-mel yang sah atau biarkan kosong.
+Existing stock quantity is required (type 0 if you have none).|Stok sedia ada wajib diisi (taip 0 jika tiada).
+Stock cannot be less than 0.|Stok tidak boleh kurang daripada 0.
+Monthly consume quantity is required.|Penggunaan sebulan wajib diisi.
+Enter the quantity used each time and how many months between uses.|Isi kuantiti setiap kali guna dan jarak bulan.
+Purpose is required.|Tujuan wajib diisi.
+Date of usage is required.|Tarikh diperlukan wajib diisi.
+Date of usage is in the past. Pick today or a later date.|Tarikh sudah lepas. Pilih hari ini atau selepasnya.
+This request is urgent. Please write a short reason.|Permohonan ini segera. Sila tulis sebab ringkas.
+Add at least one shop with its price and days to arrive.|Tambah sekurang-kurangnya satu kedai dengan harga dan hari sampai.
+Please give at least 3 options from different shops or platforms. If only one supplier exists, tick the box and explain.|Sila beri sekurang-kurangnya 3 pilihan daripada kedai berbeza. Jika hanya ada satu pembekal, tandakan kotak dan jelaskan.
+Please explain why there is only one supplier.|Sila jelaskan kenapa hanya satu pembekal.
+Tick the option you recommend.|Tandakan pilihan yang anda syorkan.
+Please say in one line why you chose that option.|Nyatakan dalam satu ayat kenapa pilih itu.
+A valid unit price is required.|Harga seunit yang sah wajib diisi.
+Link must start with https://|Pautan mesti bermula dengan https://
+Images are too big. Remove one and try again.|Gambar terlalu besar. Buang satu dan cuba lagi.
+Could not read that image.|Gambar itu tidak dapat dibaca.
+Delete this entry? This cannot be undone.|Padam permohonan ini? Tidak boleh dikembalikan.
+Please re-check the prices and delivery time of each option.|Sila semak semula harga dan masa penghantaran setiap pilihan.
+Saved. Waiting for approval.|Disimpan. Menunggu kelulusan.
+Resubmitted. Waiting for approval.|Dihantar semula. Menunggu kelulusan.
+Saved|Disimpan
+Deleted|Dipadam
+All data cleared|Semua data dikosongkan
+Settings saved|Tetapan disimpan
+Rejected entries must be resubmitted by the requester first.|Yang ditolak mesti dihantar semula oleh pemohon dahulu.
+Press Needs review (oldest first).|Tekan Perlu disemak (paling lama dahulu).
+Open the request. Approve, Reject with a reason, or ask in the comments.|Buka permohonan. Lulus, Tolak dengan sebab, atau tanya di ruang komen.
+After buying or paying, press Mark purchased / reimbursed.|Selepas beli atau bayar, tekan Tanda sudah dibeli / dibayar.
+Set budgets|Tetapkan bajet
+Backup|Sandaran
+Restore|Pulihkan
+Clear all data|Kosongkan semua data
+Export approved (CSV)|Eksport yang lulus (CSV)
+Print|Cetak
+All months|Semua bulan
+Budget used this month|Bajet digunakan bulan ini
+Spending by month|Belanja mengikut bulan
+By category|Mengikut kategori
+By person|Mengikut orang
+Charts count approved spending only (including purchased/reimbursed).|Carta hanya mengira perbelanjaan yang telah diluluskan (termasuk yang sudah dibeli atau dibayar balik).
+Data is saved in this browser only. Use Backup and Restore to move data to another computer or share it.|Data disimpan dalam pelayar ini sahaja. Gunakan Sandaran & Pulihkan untuk memindahkan data ke komputer lain atau kongsi data.
+No approved spending yet.|Belum ada belanja diluluskan.
+Pick a month to see budget usage.|Pilih bulan untuk lihat penggunaan bajet.
+No budgets set yet.|Bajet belum ditetapkan.
+No budgets set. Click “Set budgets”.|Bajet belum ditetapkan. Tekan “Tetapkan bajet”.
+Monthly budget per category (RM)|Bajet bulanan setiap kategori (RM)
+Leave empty for no limit.|Biarkan kosong jika tiada had.
+Save budgets|Simpan bajet
+Set up the two approvers|Sediakan dua pelulus
+Exactly two people can approve. Each needs a name and a PIN. Emails are used for notifications.|Tepat dua orang boleh meluluskan. Setiap seorang perlu nama dan PIN. E-mel digunakan untuk makluman.
+Approver 1|Pelulus 1
+Approver 2|Pelulus 2
+Name|Nama
+Email|E-mel
+PIN (at least 4 characters)|PIN (sekurang-kurangnya 4 aksara)
+Urgent limit|Had segera
+One shop is enough below (RM)|Satu kedai cukup jika di bawah (RM)
+Default 50. Type 0 to always need 3|Asal 50. Taip 0 untuk sentiasa perlu 3
+Urgent if needed within … days (default 21)|Segera jika diperlukan dalam … hari (asal 21)
+Email notifications (EmailJS)|Makluman e-mel (EmailJS)
+Create a free account at emailjs.com, add an email service and a template that uses {{to_email}}, {{subject}} and {{message}}. Then paste the IDs here. Leave empty to use only the bell.|Buat akaun percuma di emailjs.com, tambah servis e-mel dan templat yang guna {{to_email}}, {{subject}} dan {{message}}. Kemudian tampal ID di sini. Biarkan kosong untuk guna loceng sahaja.
+Service ID|ID servis
+Template ID|ID templat
+Public key|Kunci awam
+Website address people should open (optional)|Alamat laman web (pilihan)
+Send test email|Hantar e-mel ujian
+Both approvers need a name.|Kedua-dua pelulus perlu nama.
+The two approvers must be different people.|Dua pelulus mesti orang berbeza.
+Each PIN needs at least 4 characters.|Setiap PIN perlu sekurang-kurangnya 4 aksara.
+Check the email addresses.|Semak alamat e-mel.
+Shortcuts:|Pintasan:
+search ·|cari ·
+new entry|tambah baru
+Order qty *|Kuantiti pesanan *
+Printing for the admin team|Cetakan untuk pasukan admin
+This is required.|Wajib diisi.
+Enter 1 or more.|Masukkan 1 atau lebih.
+This cannot be less than 0.|Tidak boleh kurang daripada 0.
+Enter a valid email, or leave it empty.|Masukkan e-mel yang sah, atau biarkan kosong.
+Pick today or a later date.|Pilih hari ini atau selepasnya.
+It is urgent. Write a short reason.|Ini segera. Tulis sebab ringkas.
+Fill in the boxes in red.|Isi kotak berwarna merah.
+The link must start with https://|Pautan mesti bermula dengan https://
+Add 3 shops, or tick “only one supplier”.|Tambah 3 kedai, atau tandakan “hanya satu pembekal”.
+Please fill in the boxes marked in red.|Sila isi kotak yang bertanda merah.
+Choose a different name.|Pilih nama yang berbeza.
+At least 4 characters.|Sekurang-kurangnya 4 aksara.
+Check this email.|Semak e-mel ini.
+Current stock quantity *|Kuantiti stok semasa *
+Current stock quantity (optional)|Kuantiti stok semasa (pilihan)
+Current stock|Stok semasa
+Current stock *|Stok semasa *
+Picture|Gambar
+Remove picture|Buang gambar
+Start|Mula
+Welcome|Selamat datang
+Everything starts from this screen.|Semuanya bermula di skrin ini.
+Help: opens this guide.|Bantuan: buka panduan ini.
+Approver login: for the two approvers only.|Log masuk pelulus: untuk dua pelulus sahaja.
+Updates: decisions and questions.|Kemas kini: keputusan dan soalan.
+Light or dark screen.|Skrin cerah atau gelap.
+Tabs: Procurement = to buy. Claims = already paid. Overview = totals.|Tab: Pembelian = nak beli. Tuntutan bayaran = sudah bayar. Ringkasan = jumlah.
+Search…|Cari…
++ Add procurement|+ Tambah pembelian
+New request|Permohonan baru
+Add a request|Buat permohonan
+Three steps to start.|Tiga langkah untuk mula.
+Open the Procurement tab.|Buka tab Pembelian.
+Press Add procurement.|Tekan Tambah pembelian.
+Your request appears here with its status.|Permohonan anda muncul di sini bersama statusnya.
+The form|Borang
+Fill in the form|Isi borang
+Fields marked * are needed.|Ruang bertanda * wajib diisi.
+Product name *|Nama barang *
+Stock now *|Stok sekarang *
+How used *|Cara guna *
+Purpose *|Tujuan *
+Date of usage *|Tarikh diperlukan *
+What you need.|Barang yang diperlukan.
+What you have now, and how much you use.|Stok semasa, dan kadar penggunaan.
+What it is for, and which team.|Kegunaan, dan untuk pasukan mana.
+The day you need it.|Tarikh diperlukan.
+3 options|3 pilihan
+Compare shops|Banding kedai
+Why this option?|Sebab pilihan ini disyorkan?
+Cheapest that arrives in time|Paling murah dan tiba tepat pada masanya
+Tick the one you recommend.|Tandakan pilihan yang disyorkan.
+For each: shop, price, delivery cost, days to arrive. Paste the link if online.|Untuk setiap satu: kedai, harga, kos penghantaran, tempoh sampai. Letak pautan jika beli online.
+One line why. Only one supplier? Tick that box and explain.|Sebab ringkas (1 ayat). Hanya satu pembekal? Tandakan kotak tersebut dan nyatakan sebab.
+Urgent?|Segera?
+Urgent or not|Segera atau tidak
+The date of usage decides. You do not choose.|Tarikh diperlukan yang tentukan. Anda tidak perlu pilih.
+URGENT|SEGERA
+NOT URGENT|TIDAK SEGERA
+Today|Hari ini
+Later|Kemudian
+Needed later: not urgent.|Untuk kegunaan kemudian: tidak segera.
+Best option|Pilihan terbaik
+See the best option|Lihat pilihan terbaik
+The table ranks your options for you.|Jadual menyusun pilihan anda.
+Arrives|Sampai
+In time?|Sempat?
+No|Tidak
+Best: the cheapest that arrives in time.|Terbaik: Paling murah dan tiba tepat pada masanya.
+Green: cheapest price.|Hijau: harga termurah.
+Blue: fastest.|Biru: Penghantaran terpantas.
+Red: arrives too late.|Merah: lambat sampai.
+Track|Status
+Follow your request|Ikuti permohonan anda
+The coloured label shows where it is.|Label berwarna menunjukkan kedudukannya.
+Waiting for an approver.|Menunggu pelulus.
+Waiting to be bought.|Menunggu dibeli.
+Done and locked.|Selesai dan dikunci.
+If it is rejected|Jika ditolak
+Fix it and send it again.|Betulkan dan hantar semula.
+Reason: price too high|Sebab: harga terlalu tinggi
+Read the reason.|Baca sebabnya.
+Press Resubmit. Your old answers are filled in. Change only what is needed, then Save.|Tekan Hantar semula. Jawapan lama sudah terisi. Ubah yang perlu sahaja, kemudian Simpan.
+Claim money back|Tuntut balik wang
+For money you already paid for the company.|Untuk wang yang anda sudah bayar bagi pihak syarikat.
+Receipt photo|Gambar resit
+Open Claims, press Add claim.|Buka Tuntutan bayaran, tekan Tambah tuntutan.
+Attach the receipt photo. After payment it shows Reimbursed.|Lampirkan gambar resit. Selepas dibayar, statusnya Sudah dibayar balik.
+Buttons|Butang
+Tap a button name to see what it does.|Tekan nama butang untuk lihat fungsinya.
+All buttons|Semua butang
+Outlined buttons are for approvers only.|Butang bergaris untuk pelulus sahaja.
+Add|Tambah
+Comment|Komen
+Needs review|Perlu disemak
+Backup / Restore|Sandaran / Pulihkan
+Export|Eksport
+Starts a new request or claim.|Mula permohonan atau tuntutan baru.
+Shows all options side by side with the best one marked.|Papar semua pilihan bersebelahan, yang terbaik ditanda.
+Opens the chat about a request. The number is how many messages.|Buka perbualan tentang permohonan. Nombor ialah bilangan mesej.
+Changes your request while it is still Pending.|Ubah permohonan semasa masih Menunggu.
+Removes your request while it is still Pending. Approvers can delete any entry.|Padam permohonan semasa masih Menunggu. Pelulus boleh memadam mana-mana rekod.
+Opens a rejected request with your old answers. Change what is needed and Save.|Membuka semula permohonan yang ditolak berserta maklumat asal. Kemas kini mana yang perlu dan Simpan.
+Copies an earlier request as a new one.|Salin permohonan lama sebagai yang baru.
+Opens the product page in a new tab.|Buka halaman barang di tab baru.
+Shows the receipt photo of a claim.|Papar gambar resit tuntutan.
+Shows answers, questions and decisions.|Papar jawapan, soalan dan keputusan.
+Shows only pending requests, oldest first.|Papar yang menunggu sahaja, paling lama dahulu.
+Approves with an optional message.|Luluskan, mesej tidak wajib.
+Rejects. A reason is required and the requester must resubmit.|Tolak. Sebab wajib dan pemohon mesti hantar semula.
+Finishes the request. It is then locked.|Selesaikan permohonan. Selepas itu dikunci.
+Saves all data to a file, or loads it back.|Simpan semua data ke fail, atau muat semula.
+Downloads approved items as a CSV for finance.|Muat turun yang lulus sebagai CSV untuk kewangan.
+Next to the search bar.|Di sebelah bar carian.
+On the request card.|Pada kad permohonan.
+On a Rejected card.|Pada kad Ditolak.
+On approved or purchased cards.|Pada kad yang lulus atau sudah dibeli.
+On the claim card.|Pada kad tuntutan.
+Top of the page.|Di bahagian atas.
+On a Pending card.|Pada kad Menunggu.
+On a Pending or Approved card.|Pada kad Menunggu atau Diluluskan.
+On an Approved card.|Pada kad Diluluskan.
+Overview tab.|Tab Ringkasan.
+Review|Semakan
+Approver: review|Pelulus: semak
+Oldest requests come first.|Yang paling lama dahulu.
+Shows only waiting requests.|Papar yang menunggu sahaja.
+See all options side by side.|Lihat semua pilihan bersebelahan.
+Approve, or Reject with a reason.|Lulus, atau Tolak dengan sebab.
+Finish|Selesai
+Approver: after buying|Pelulus: selepas beli
+Mark it and it is locked.|Tandakan dan ia dikunci.
+Purchased · locked|Sudah dibeli · dikunci
+Press after the item is bought or paid.|Tekan selepas barang dibeli atau dibayar.
+It can no longer be rejected or changed.|Tidak boleh ditolak atau diubah lagi.`.split("\n").map(l=>l.split("|")));
+const w_=s=>MS.get(s)||s;
+const days_=s=>s.replace(/(\d+) day\(s\)/g,"$1 hari").replace(/same day/g,"hari sama");
+/* Sentences with numbers or names inside. Typed text is carried over unchanged. */
+const PAT=[
+ [/^(\d+) to review$/,"$1 perlu disemak"],[/^Needs review \((\d+)\)$/,"Perlu disemak ($1)"],
+ [/^Approve selected \((\d+)\)$/,"Lulus yang dipilih ($1)"],[/^Approve (\d+) entries\?$/,"Luluskan $1 permohonan?"],
+ [/^Approver desk · (.*): review, approve or reject requests\.$/,"Meja pelulus · $1: semak, lulus atau tolak permohonan."],
+ [/^Approver desk: (\d+) requests? waiting for you$/,"Meja pelulus: $1 permohonan menunggu anda"],
+ [/^Approver( · .*? · | · )(.*)$/,(m,a,b)=>"Pelulus"+a+b],[/^Requester · (.*)$/,"Pemohon · $1"],
+ [/^Recommended: (.*) · (RM [\d,.]+) · (.*)$/,(m,a,b,c)=>"Disyorkan: "+a+" · "+b+" · "+days_(c)],
+ [/^(Approved|Rejected|Purchased|Reimbursed) by (.*)$/,(m,a,b)=>w_(a)+" oleh "+b],
+ [/^(.*) \+ (RM [\d,.]+) delivery$/,"$1 + $2 penghantaran"],
+ [/^(\S+) per month$/,"$1 sebulan"],[/^(\S+) every (\S+) month\(s\)$/,"$1 setiap $2 bulan"],
+ [/^(\d+) day\(s\)$/,"$1 hari"],
+ [/^Stock now covers (\S+) month\(s\) of use\.(.*)$/,(m,a,b)=>"Stok sekarang cukup untuk "+a+" bulan."+(b?" Perlu pesan sekarang?":"")],
+ [/^After this order: (\S+) month\(s\) of stock\.(.*)$/,(m,a,b)=>"Selepas pesanan ini: stok "+a+" bulan."+(b?" Pesanan yang besar.":"")],
+ [/^Existing stock \((.*)\) already covers the quantity ordered \((.*)\)\.$/,"Stok sedia ada ($1) sudah cukup untuk kuantiti dipesan ($2)."],
+ [/^Option ([ABC])$/,"Pilihan $1"],[/^Option ([ABC]) · (.*)$/,(m,a,b)=>"Pilihan "+a+" · "+b.replace("(local store)","(kedai setempat)")],
+ [/^Best: Option ([ABC]) (.*)$/,(m,a,b)=>"Terbaik: Pilihan "+a+" "+days_(b).replace("Cheapest that arrives in time","Paling murah dan tiba tepat pada masanya")],
+ [/^2nd: Option ([ABC]) (.*)$/,(m,a,b)=>"Ke-2: Pilihan "+a+" "+days_(b).replace(" cheaper"," lebih murah").replace(" more,"," lebih mahal,").replace("too late","terlambat")],
+ [/^The requester chose Option ([ABC]) (.*?) instead\.(?: Reason: (.*))?$/,(m,a,b,c)=>"Pemohon pilih Pilihan "+a+" "+b+"."+(c?" Sebab: "+c:"")],
+ [/^In time for (.*)\?$/,"Sempat sebelum $1?"],
+ [/^Needed in (-?\d+) day\(s\): URGENT \(limit (\d+) days\)\. Please give a short reason\.$/,"Diperlukan dalam $1 hari: SEGERA (had $2 hari). Sila beri sebab ringkas."],
+ [/^Needed in (\d+) day\(s\): not urgent\..*$/,"Diperlukan dalam $1 hari: tidak segera. Rancang awal dan pilih yang termurah."],
+ [/^Total for your pick: (.*?)( \+ (RM [\d,.]+) delivery\))?$/,(m,a,b,c)=>"Jumlah pilihan anda: "+a+(b?" + "+c+" penghantaran)":"")],
+ [/^Total: (.*)$/,"Jumlah: $1"],
+ [/^Under (RM [\d,.]+): 1 shop is enough\. Stock questions are optional\.$/,"Bawah $1: 1 kedai sudah cukup. Soalan stok tidak wajib."],
+ [/^Type the price\. Under (RM [\d,.]+) needs only 1 shop\.$/,"Masukkan anggaran harga. Bawah $1 hanya perlu 1 pilihan kedai."],
+ [/^Under RM (\S+): 1 shop is enough\. Otherwise give 3\.$/,"Bawah RM $1: 1 kedai cukup. Jika tidak, beri 3."],
+ [/^Needed within (\d+) days: urgent\. Write a short reason\.$/,"Diperlukan dalam $1 hari: segera. Tulis sebab ringkas."],
+ [/^(\d+) days$/,"$1 hari"],[/^RM (\S+) \+ RM (\S+) delivery · (.*)$/,(m,a,b,c)=>"RM "+a+" + RM "+b+" hantar · "+c.replace("same day","hari sama").replace("days","hari")],
+ [/^Where: (.*)$/,(m,a)=>"Lokasi: "+w_(a)],
+ [/^Rejected: (.*)\. Change what is needed, then press Save to resubmit\.$/,"Ditolak: $1. Ubah yang perlu, kemudian tekan Simpan untuk hantar semula."],
+ [/^Reorder: (.*)$/,"Pesan semula: $1"],
+ [/^Option ([ABC]) is incomplete.*$/,"Pilihan $1 belum lengkap: perlu kedai, harga dan bilangan hari."],
+ [/^Option ([ABC]): the link must start with https:\/\/$/,"Pilihan $1: pautan mesti bermula dengan https://"],
+ [/^Something similar was already requested: (.*) by (.*) on (.*)\.\nSave anyway\?$/,"Barang serupa sudah dimohon: $1 oleh $2 pada $3.\nSimpan juga?"],
+ [/^This is already (purchased|reimbursed)\..*$/,"Ini sudah selesai. Jika dipadam, ia hilang daripada jumlah dan eksport kewangan, dan tidak boleh dikembalikan. Padam?"],
+ [/^Already (purchased|reimbursed): this entry is locked\.$/,"Sudah selesai: permohonan ini dikunci."],
+ [/^Clear ALL (\d+) requests[\s\S]*$/,"Kosongkan SEMUA $1 permohonan dan tuntutan, berserta komen, kemas kini dan bajet?\n\nTidak boleh dikembalikan. Nama pelulus, PIN dan tetapan disimpan."],
+ [/^Replace all current data with this backup\?$/,"Gantikan semua data dengan sandaran ini?"],
+ [/^(RM .*\)) · requested by (.*)$/,"$1 · pemohon: $2"],
+ [/^(Version \d+ ·) Shortcuts:$/,"$1 Pintasan:"],
+ [/^Welcome, (.*)$/,"Selamat datang, $1"],
+ [/^New procurement request: (.*)$/,"Permohonan pembelian baru: $1"],[/^New claim request: (.*)$/,"Tuntutan baru: $1"],
+ [/^Your (procurement|claim) request is (\w+): (.*)$/,(m,a,b,c)=>(a==="claim"?"Tuntutan":"Permohonan pembelian")+" anda "+w_(b[0].toUpperCase()+b.slice(1)).toLowerCase()+": "+c],
+ [/^Question from the approver: (.*)$/,"Soalan daripada pelulus: $1"],[/^Reply from (.*)$/,"Balasan daripada $1"]
+];
+let lang="en";try{lang=localStorage.getItem("pch_lang")||"en"}catch(e){}
+function tr(s){
+  if(lang!=="ms"||!s)return s;
+  const k=String(s).trim();let o=MS.get(k);
+  if(o===undefined)for(const p of PAT)if(p[0].test(k)){o=k.replace(p[0],p[1]);break}
+  return o===undefined?s:String(s).replace(k,()=>o);
+}
+function trNode(n){
+  const p=n.parentElement;if(!p||p.closest('[translate="no"],script,style,textarea'))return;
+  if(n._out!==n.nodeValue)n._en=n.nodeValue;
+  const v=tr(n._en);n._out=v;if(n.nodeValue!==v)n.nodeValue=v;
+}
+const ATTRS=["placeholder","title","aria-label"];
+function trEl(e){
+  if(e.closest('[translate="no"]'))return;
+  ATTRS.forEach(a=>{const cur=e.getAttribute(a);if(cur==null)return;e._a=e._a||{};const m=e._a[a]=e._a[a]||{};
+    if(m.out!==cur)m.en=cur;m.out=tr(m.en);if(cur!==m.out)e.setAttribute(a,m.out)});
+}
+function trTree(root){
+  if(root.nodeType===3)return trNode(root);
+  if(root.nodeType!==1)return;
+  trEl(root);root.querySelectorAll("*").forEach(trEl);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))trNode(n);
+}
+new MutationObserver(list=>list.forEach(m=>{
+  if(m.type==="childList")m.addedNodes.forEach(trTree);
+  else if(m.type==="characterData")trNode(m.target);
+  else trEl(m.target);
+})).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+const askEn=window.confirm.bind(window);window.confirm=msg=>askEn(tr(msg));
+function setLang(l){lang=l;try{localStorage.setItem("pch_lang",l)}catch(e){}document.documentElement.lang=l;$("lang").textContent=l==="ms"?"English":"Bahasa Melayu";render();trTree(document.body)}
+$("lang").onclick=()=>setLang(lang==="ms"?"en":"ms");
 loadStore();myId=getMe();
 try{const ai=sessionStorage.getItem("pch_in"),a=ai!==null?approvers()[+ai]:null;if(a){approver=Object.assign({i:+ai},a);isChecker=true}}catch(e){}
 recompute();setRole();render();
@@ -688,7 +1241,12 @@ $("login").onclick=()=>{
 };
 $("bkp").onclick=()=>dl(new Blob([JSON.stringify({raw:raw,decs:decs,cmts:cmts,budgets:budgets,notes:notes})],{type:"application/json"}),"procurement-backup-"+today()+".json");
 $("rst").onclick=()=>$("rstf").click();
+$("wipe").onclick=()=>{
+  if(!isChecker||!confirm("Clear ALL "+raw.length+" requests and claims, with their comments, updates and budgets?\n\nThis cannot be undone. Approver names, PINs and settings are kept."))return;
+  raw=[];decs={};cmts={};budgets={};notes=[];sel.clear();openC.clear();openT.clear();Object.keys(drafts).forEach(k=>delete drafts[k]);
+  recompute();render();toast("All data cleared");
+};
 $("rstf").onchange=function(){const f=this.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=()=>{try{const x=JSON.parse(rd.result);if(!Array.isArray(x.raw))throw 0;if(!confirm("Replace all current data with this backup?"))return;
     raw=x.raw;decs=x.decs||{};cmts=x.cmts||{};budgets=x.budgets||{};notes=x.notes||[];recompute();render()}catch(e){toast("That is not a valid backup file.")}};
-  rd.readAsText(f);this.value=""};
+  rd.readAsText(f);this.value=""};setLang(lang);
